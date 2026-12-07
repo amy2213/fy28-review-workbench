@@ -197,3 +197,6 @@ document.querySelector('main').addEventListener('input',e=>{if(!e.target.id.star
 document.querySelector('main').addEventListener('change',e=>{if(!e.target.id.startsWith('outputHeader'))clearApproval()});
 document.querySelector('main').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'&&!e.target.closest('#approvalSection')&&!['export','runQA','queueRefresh'].includes(e.target.id))clearApproval()});
 $('export').onclick=()=>downloadOutput(JSON.stringify({...outputData(),approval:'NOT APPROVED — DRAFT EVIDENCE'},null,2),'application/json','review-evidence-draft.json');
+
+// Read-only dashboard adapter; no change to review state or approval logic.
+export function readDashboardState(){const input=getAuditInput();return {input,qa:audit(input)}}

@@ -41,3 +41,6 @@ Five workspace shell, responsive CSS, summary, compact budget rows, earlier inta
 
 ## 0.11.1 candidate
 Premium visual token system, session-local system/light/dark appearance, expandable reviewer cards, reduced-motion styling and design standards. Existing engine code unchanged. Browser acceptance pending.
+
+## 0.11.2 candidate
+Live structural QA metrics, captured budget composition, category drilldown, verified financial threshold visualization and determination navigation. Dashboard uses a read-only adapter and integer-cent calculations; no engine or approval changes. Counts represent QA checks, not applicant deficiencies. Browser acceptance pending.

@@ -28,3 +28,6 @@ Redesigned reviewer navigation, typography, layout, intake sequence and summary.
 
 ## 0.11.1-candidate
 Added visual depth, semantic theme tokens, native collapsible expense/service/risk review cards and restrained transitions.
+
+## 0.11.2-candidate
+Added live application intelligence dashboard, interactive budget categories, threshold and uncertainty graphics, determination center and direct navigation. 18 new model assertions passed.
