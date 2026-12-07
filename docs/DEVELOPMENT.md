@@ -17,3 +17,6 @@ Actual clipboard variants, internal interpretations, approved AI and production 
 
 ## 0.4 candidate
 G2 evidence model, G5 six public core rule summaries, G6 manual exchange and structural validation added. Full appendix rule catalog, authority checking, financial allowability calculation, approval and final exports are pending. Source matching verifies only quoted text, not interpretation. No official policy interpretations encoded.
+
+## 0.5 candidate
+Reviewer-driven ELIG-005H amount bounds and public §§3.9–3.10 checklist; category appendix pointers only. Keyword prompts are non-exhaustive, not a policy determination. Unreviewed amounts remain exposure; exact threshold uses integer cents. Approval-dependent costs and full category rules require manual verification. No AI overrides; no final eligibility. Browser acceptance pending.
