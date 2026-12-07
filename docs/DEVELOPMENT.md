@@ -56,3 +56,6 @@ Expanded parser and four category integration/browser review fixtures; export ar
 
 ## 0.13 candidate
 Operational gate register, public rule traceability, synthetic reviewer guide, security threat boundary, parser ambiguity and exclusion QA remediation, synthetic security/performance tests. Operational authorization remains open.
+
+## 1.0.0-rc.1
+Public demonstration candidate: consolidated documentation, onboarding, version metadata, technical debt register and final acceptance tests. Baseline retained. Operational authorization remains open.

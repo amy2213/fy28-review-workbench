@@ -43,3 +43,6 @@ Conservative parser improvements; full fictional review flows and exports across
 
 ## 0.13-candidate
 Grouped budget header fix; review concern for unsuggested excluded rows; public policy traceability and operational gate documents; security and performance smoke checks.
+
+## 1.0.0-rc.1
+Public demonstration candidate with onboarding, export metadata, architecture and release acceptance register.

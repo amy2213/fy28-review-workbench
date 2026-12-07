@@ -1,4 +1,4 @@
-name: Engineering QA
+name: Release Acceptance
 on:
   push:
     branches: [main]
