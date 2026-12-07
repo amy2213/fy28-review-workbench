@@ -23,3 +23,6 @@ Reviewer-driven ELIG-005H amount bounds and public §§3.9–3.10 checklist; cat
 
 ## 0.6 candidate
 Four appendix screening modules, 14 service branches, source page references, numeric limit metadata, service inventory and reviewer-driven project fit aggregation. Source: FY28 Annex B Appendices 1 pp.3–8, 2 pp.3–4 and 12–15, 3 pp.3–7, 4 p.2. Not exhaustive executable eligibility rules. Limits displayed for reviewer verification; not automatically applied to individual expenses. No approved internal interpretations encoded. Browser and production acceptance pending.
+
+## 0.7 candidate
+Risk 11–13 reviewer-driven engines, exact evidence matching, budget category aliases, review coverage gates, manual cross-category candidate comparisons and AI context. Source: FY28 RFA Table B p.17 and §5.5(k) p.16. Conservative no-experience handling is a development choice pending authoritative interpretation, not agency policy. Three of fifteen risks only. Browser acceptance pending.

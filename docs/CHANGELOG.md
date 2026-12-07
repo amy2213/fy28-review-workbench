@@ -10,3 +10,6 @@ Added line-level expense assessments, supported allocations, confirmed and possi
 
 ## 0.6-candidate
 Added public category screening catalog and evidence-backed project-fit service inventory, coverage gate, category rule context in AI exchange, stale project-fit checks, and evidence JSON. 13 new logic assertions passed during development. All financial and risk findings remain draft; no official decisions.
+
+## 0.7-candidate
+Added three risk assessment engines, manual reviewer evidence classification, coverage gates, cross-category comparisons, stale input checks, AI package context and JSON export. 15 new risk scenarios.
