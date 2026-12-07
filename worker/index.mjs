@@ -2,6 +2,7 @@ import {proposalPackage,validateProposals} from '../ai/recommendations.mjs';
 import {CATALOG} from '../rules/category-catalog.mjs';
 import {RULES} from '../rules/core.mjs';
 import {bucket} from '../engine/risks.mjs';
+import {draftCoverage} from '../automation/coverage.mjs';
 import {SCREEN} from '../rules/expense-screen.mjs';
 const ORIGIN='https://amy2213.github.io', MAX_BODY=64000;
 const models=new Set(['openai/gpt-4o-mini','openai/gpt-4.1-mini','openai/gpt-4.1']);
@@ -30,6 +31,7 @@ export function checkPhase(pkg,response,phase){
  const v=validateProposals(pkg,response);if(!v.ok)return v;
  const permitted=phase==='experience'?['experience','delivery','pair','question']:['service','expense','question'];
  if(v.recommendations.some(p=>!permitted.includes(p.kind)))return {ok:false,errors:['Invalid phase.'],recommendations:[]};
+ if(!v.recommendations.length)return {ok:false,errors:['Empty recommendation list. Provide supported drafts or explicit clarification questions.'],recommendations:[]};
  // Conservative AI-only sufficiency checks. These are not binding policy interpretations.
  // They do not change human review engines and cannot establish substantive allowability.
  const errors=[];
@@ -37,10 +39,16 @@ export function checkPhase(pkg,response,phase){
  for(const p of v.recommendations){
   if(p.kind==='expense'&&p.status!=='unresolved'&&/5\.5\s*\(g\)/i.test(p.authority)&&!/(?:3\.9|3\.10|5\.5\s*\(h\)|appendix\s*[1-4]\b)/i.test(p.authority))
    errors.push('Expense support is insufficient: the organizational funding threshold alone does not establish allowability. Cite applicable cost authority or leave unresolved.');
-  if(p.kind==='delivery'&&p.status==='purchased'&&bucket(budget.get(p.target)?.category)==='SALARY'){
-   const rowOnly=p.evidence.every(e=>e.id===p.target);
-   const explicit=p.evidence.some(e=>/\b(?:contract\w*|purchas\w*|outsourc\w*|vendor|subcontract\w*)\b/i.test(e.quote));
-   if(rowOnly&&!explicit)errors.push('Purchased client service needs supporting evidence of contracting or purchasing, not merely a personnel budget entry. Ask a clarification or leave unresolved.');
+  if(p.kind==='delivery'&&p.status==='purchased'){
+   // A positive draft needs explicit evidence of externally supplied client services.
+   // This conservative text screen is not a substitute for semantic/human review.
+   const explicit=p.evidence.some(e=>/\b(?:contract(?:ed|or|ors|ing|s)?|subcontract\w*|outsourc\w*|third[- ]party\s+(?:provider|service)|purchas\w*\s+(?:client\s+)?services?|external\s+(?:provider|service))\b/i.test(e.quote));
+   if(!explicit)errors.push('Purchased client service needs explicit supporting evidence of contracting or purchasing services, not merely a goods or personnel budget entry. Ask a clarification or leave unresolved.');
+  }
+  if(p.kind==='pair'&&p.status==='similar'){
+   for(const id of [p.left,p.right]){
+    if(bucket(budget.get(id)?.category)==='SUPPLIES'&&!p.evidence.some(e=>e.id===id&&/\b(?:services?|deliver(?:y|ed|ing)|counsel(?:ing|ling)|therapy|training|repairs?|transportation|care|consultation)\b/i.test(e.quote)))errors.push('A supplies line without explicit service evidence cannot support a similar-services draft merely because costs support the same project. Leave unresolved or clarify.');
+   }
   }
  }
  return errors.length?{ok:false,errors,recommendations:[]}:v;
@@ -69,9 +77,9 @@ export function providerPackage(pkg,phase){
   'Service: status within, outside, support or unresolved; cite the specific applicable appendix or RFA provision, name, and proposed-service evidence first (not E-CURRENT).',
   'Expense: status allowable, unallowable, partial, mixed or unresolved; cite the exact verified target budget row and authority. Omit confirmed or set it to null except for partial/mixed. Partial/mixed confirmed must be supported integer cents within the target amount; partial must be strictly between zero and target amount. Reconciliation or a verified source row is not proof of allowability. RFA 5.5(g) is an organizational funding threshold, not cost allowability authority. Use applicable 3.9, 3.10, 5.5(h) and appendix screening provisions; missing facts or insufficient authority mean unresolved or a clarification question.',
   'Experience: only supplied verifiedServices targets; status demonstrated, none or unresolved; cite E-CURRENT or E-ADDITIONAL.',
-  'Delivery: apply the public Risk 12 wording: grant funds used to contract or purchase client services. A personnel title, salary budget, verified row, or funding allocation alone does not establish contracting or purchasing. Distinguish direct staff delivery from external purchased services when actually supported. Do not infer either delivery method from missing evidence. Cite the target row and other relevant exact source evidence; status purchased, not-purchased or unresolved. Ask whether client services are provided directly by employees or contracted when ambiguous.',
-  'Pair: cite both verified rows from different broad budget categories; status similar, distinct or unresolved.',
-  'Question: use a scoped rule ID, question, rationale and evidence array (may be empty). No duplicate targets. If unsupported, omit the proposal or ask a question; do not fabricate. All suggestions are unverified drafts.'
+  'Delivery: apply the public Risk 12 wording: grant funds used to contract or purchase client services. A personnel title, salary budget, goods or supplies purchase, verified row, or funding allocation alone does not establish contracting or purchasing client services. A purchase of goods must not be equated with contracting client services. Distinguish direct staff delivery from external purchased services when actually supported. Do not infer either delivery method from missing evidence. Cite the target row and other relevant exact source evidence; status purchased, not-purchased or unresolved. Ask whether client services are provided directly by employees or contracted when ambiguous.',
+  'Pair: cite both verified rows from different broad budget categories; status similar, distinct or unresolved. Compare the actual client services, not common project purpose, related goods, expense labels or complementary costs. Give the service on each side and why similar; if the relationship is unclear use unresolved. Do not assert all pairs reviewed.',
+  'Question: use a scoped rule ID, question, rationale and evidence array (may be empty). No duplicate targets. Return at least one supported recommendation or specific clarification question. Initial pass should address every expense row and propose evidence-backed service candidates; risk pass should address each verified service and every budget row for delivery, and relevant cross-category service pairs. Use unresolved when evidence is insufficient, not a guessed classification. Do not claim completeness. All suggestions are unverified drafts.'
  ],responseExamples:responseExamples.filter(e=>allowed.includes(e.kind))};
 }
 function safeFeedback(errors){
@@ -87,13 +95,13 @@ export async function analyze(pkg,phase,env,transport=globalThis.fetch){
  try{
   for(let attempt=0;attempt<2;attempt++){
    const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(payload)}];
-   if(attempt)messages.push({role:'user',content:JSON.stringify({task:'Regenerate the complete response from the original package. Correct these validation failures; omit unsupported items. Do not repeat invalid suggestions.',validationErrors:feedback})});
+   if(attempt)messages.push({role:'user',content:JSON.stringify({task:'Regenerate from the original package. Correct these validation failures. Use unresolved or specific clarification questions for ambiguous items. Do not return an empty array; do not repeat invalid suggestions or invent evidence.',validationErrors:feedback})});
    const r=await transport('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json','X-OpenRouter-Title':'FY28 Fictional Review Demo'},body:JSON.stringify({model,temperature:0.1,max_tokens:7000,response_format:{type:'json_object'},messages}),signal:controller.signal});
    if(!r.ok)fail('Provider unavailable.',502);
    let result;
    try{const data=await r.json();if(data?.choices?.[0]?.finish_reason==='length')throw Error();result=JSON.parse(data?.choices?.[0]?.message?.content)}catch{feedback=['Invalid or truncated JSON; return the required envelope and concise recommendations.'];continue}
    const checked=checkPhase(pkg,result,phase);
-   if(checked.ok)return {model,response:{packageId:pkg.packageId,schemaVersion:1,recommendations:checked.recommendations},repairAttempted:attempt===1};
+   if(checked.ok)return {model,response:{packageId:pkg.packageId,schemaVersion:1,recommendations:checked.recommendations},repairAttempted:attempt===1,coverage:draftCoverage(pkg,checked.recommendations,phase)};
    feedback=safeFeedback(checked.errors);
   }
   fail('Provider response failed validation after one repair attempt. No recommendations were applied. Retry with a smaller fictional case or use manual exchange.',502);
