@@ -29,3 +29,6 @@ Risk 11–13 reviewer-driven engines, exact evidence matching, budget category a
 
 ## 0.8 candidate
 Structural QA recomputes thresholds and checks source consistency, freshness, coverage and contradictions. Unresolved scoped findings block readiness. Review flags require human review; actual approval controls remain pending. No independent semantic or policy verification.
+
+## 0.9 candidate
+Manual AI recommendation exchange supports service, expense, experience, delivery, pair and clarification suggestions. Validated exact quotes and targets, no automatic verification. Apply service suggestions first, verify them, and regenerate the package for experience. Existing verified assessments are protected. Questions are reviewer actions or AI suggestions, not automatic applicant deficiencies. Browser acceptance and final approval remain pending.

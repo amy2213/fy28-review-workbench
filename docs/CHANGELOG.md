@@ -16,3 +16,6 @@ Added three risk assessment engines, manual reviewer evidence classification, co
 
 ## 0.8-candidate
 Added independent arithmetic and structural checks, QA dashboard, stale AI handling, disagreement flags and draft QA evidence export.
+
+## 0.9-candidate
+Added structured recommendation exchange, individual apply/reject, unverified field prefill, clarification queue and disposition export. No network AI calls.

@@ -138,3 +138,44 @@ document.querySelector('main').addEventListener('input',markQAStale);
 document.querySelector('main').addEventListener('change',markQAStale);
 document.querySelector('main').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'&&!['runQA','discardAI','export'].includes(e.target.id))markQAStale()});
 $('export').onclick=()=>{const i=getAuditInput(),qa=audit(i);const data={version:'0.8-candidate',syntheticOnly:true,record:i.record,rawSource:i.original,currentRawSource:i.raw,rows:i.rows,expenseReview:i.expense,categoryCatalogVersion:CATALOG_VERSION,projectFit:i.fit,risks:i.risks,aiDraft:i.aiDraft,qa,approval:'NOT APPROVED',otherRules:'Three of fifteen risks; no overall eligibility'};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=u;link.download='review-evidence.json';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+
+
+import {proposalPackage,validateProposals,applicationPatch,clarificationQueue} from '../ai/recommendations.mjs';
+let recommendationPackage=null,recommendationKey='',recommendations=[],recommendationHistory=[];
+function proposalKey(){return JSON.stringify({record:currentRecord(),branch:selectedBranch()?.id||null})}
+function proposalCurrent(){return !!recommendationPackage&&recommendationKey===proposalKey()}
+function verifiedServiceTargets(){return fitState().services.filter(s=>s.valid&&['within','outside'].includes(s.status)).map(s=>({id:s.id,name:s.name,status:s.status,evidenceId:s.evidenceId,quote:s.quote}))}
+function showQueue(){const q=clarificationQueue(audit(getAuditInput()),proposalCurrent()?recommendations:[]),d=$('questionQueue');d.replaceChildren();for(const item of q){const p=document.createElement('p');p.textContent=(item.priority===1?'1 · Blocking':item.priority===2?'2 · Review':'3 · AI clarification')+' · '+item.rule+' · '+item.text+(item.refs.length?' ['+item.refs.join(', ')+']':'');d.append(p)}if(!q.length)d.textContent='No automated review questions currently identified.';return q}
+function applyProposal(p){
+ if(!proposalCurrent())throw Error('Source changed; generate a fresh recommendation package.');
+ const patch=applicationPatch(p);if(!patch)throw Error('Questions cannot populate determinations.');
+ if(p.kind==='service'){
+  if(fitSnapshot!==fitKey()){resetFit();fitSnapshot=fitKey()}
+  if(serviceRows.some(s=>s.name.trim().toLowerCase()===p.name.trim().toLowerCase()))throw Error('A service with this name already exists. Edit it manually to avoid overwriting evidence.');
+  serviceRows.push({id:'S'+String(++serviceCounter).padStart(3,'0'),...patch});$('fitComplete').checked=false;renderServiceRows();showFit();
+  if(riskSnapshot&&riskSnapshot!==riskKey()){clearRisk();$('riskNotice').textContent='Service inventory changed; refresh risk review.'}
+ }else if(p.kind==='expense'){
+  const k=expenseKey();if(expenseSnapshot!==k){expenseAssessments=Object.create(null);expenseSnapshot=k}
+  if(expenseAssessments[p.target]?.verified)throw Error('Verified expense exists; edit it manually if needed.');
+  expenseAssessments[p.target]=patch;renderExpenseCatalog();renderExpense();
+ }else{
+  if(p.kind==='experience'){
+   const prior=recommendationPackage.verifiedServices.find(s=>s.id===p.target),now=verifiedServiceTargets().find(s=>s.id===p.target);
+   if(!prior||JSON.stringify(prior)!==JSON.stringify(now))throw Error('Service changed or is not verified. Regenerate package after service review.');
+  }
+  if(riskSnapshot!==riskKey()){clearRisk();riskSnapshot=riskKey()}
+  if(p.kind==='experience'){if(riskInputs.experience[p.target]?.verified)throw Error('Verified experience exists; edit it manually.');riskInputs.experience[p.target]=patch;$('risk11Complete').checked=false}
+  if(p.kind==='delivery'){if(riskInputs.delivery[p.target]?.verified)throw Error('Verified delivery exists; edit it manually.');riskInputs.delivery[p.target]=patch;$('risk12Complete').checked=false}
+  if(p.kind==='pair'){const key=[p.left,p.right].sort().join('|');if(riskInputs.pairs.some(x=>[x.left,x.right].sort().join('|')===key))throw Error('Comparison exists; edit it manually.');riskInputs.pairs.push(patch);$('risk13Complete').checked=false}
+  renderRisks();showRisk()
+ }
+ draft=null;markQAStale()
+}
+function renderRecommendations(){const d=$('proposalCards');d.replaceChildren();for(const p of recommendations){const card=document.createElement('div');card.className='expense';const title=document.createElement('strong');title.textContent=p.kind.toUpperCase()+' · '+(p.target||p.name||[p.left,p.right].filter(Boolean).join(' / ')||p.rule)+' · '+(p.status||'question')+' · '+(p.disposition||'pending');const body=document.createElement('p');body.textContent=[p.question,p.rationale,p.authority,p.confirmed!==null?'Proposed allocation: '+fmt(p.confirmed):'',...p.evidence.map(e=>e.id+' | '+e.quote)].filter(Boolean).join('\n');body.style.whiteSpace='pre-wrap';card.append(title,body);if(!p.disposition){const accept=document.createElement('button');accept.textContent=p.kind==='question'?'Keep clarification':'Apply as unverified draft';accept.onclick=()=>{try{if(!proposalCurrent())throw Error('Source changed; regenerate package.');if(p.kind!=='question')applyProposal(p);p.disposition=p.kind==='question'?'retained':'applied';recommendationHistory.push({packageId:recommendationPackage.packageId,proposal:p.id,disposition:p.disposition});$('proposalStatus').textContent='Recorded '+p.disposition+'. Verify and correct populated fields in the corresponding review section.';renderRecommendations();showQueue()}catch(e){$('proposalStatus').textContent=e.message}};const reject=document.createElement('button');reject.textContent='Reject';reject.onclick=()=>{p.disposition='rejected';recommendationHistory.push({packageId:recommendationPackage.packageId,proposal:p.id,disposition:'rejected'});renderRecommendations();showQueue()};card.append(accept,reject)}d.append(card)}}
+$('proposalGenerate').onclick=()=>{try{const r=currentRecord();recommendationPackage=proposalPackage(r,selectedBranch(),verifiedServiceTargets(),{core:RULES,expense:SCREEN.map(([citation,title,question])=>({citation,title,question})),category:CATALOG[r.category]},crypto.randomUUID());recommendationKey=proposalKey();recommendations=[];$('proposalPackage').value=JSON.stringify(recommendationPackage,null,2);$('proposalResponse').value='';$('proposalStatus').textContent='Package ready. Paste into an authorized AI tool, then import its JSON.';renderRecommendations();showQueue()}catch(e){recommendationPackage=null;recommendations=[];$('proposalPackage').value='';$('proposalStatus').textContent=e.message;renderRecommendations()}};
+$('proposalResponse').addEventListener('input',()=>{recommendations=[];renderRecommendations();$('proposalStatus').textContent='Response edited; validate before applying.'});
+$('proposalValidate').onclick=()=>{try{if(!proposalCurrent())throw Error('No current recommendation package.');const v=validateProposals(recommendationPackage,JSON.parse($('proposalResponse').value));if(!v.ok)throw Error(v.errors.join('\n'));recommendations=v.recommendations.map(p=>({...p,disposition:recommendationHistory.find(x=>x.packageId===recommendationPackage.packageId&&x.proposal===p.id)?.disposition||null}));$('proposalStatus').textContent=recommendations.length+' validated draft suggestions. No reviewer verification has been set.';renderRecommendations();showQueue()}catch(e){recommendations=[];renderRecommendations();$('proposalStatus').textContent=e.message}};
+$('queueRefresh').onclick=showQueue;
+document.querySelector('main').addEventListener('input',e=>{if(recommendationPackage&&!proposalCurrent()){$('proposalStatus').textContent='Source changed. Generate a new package before applying recommendations.';$('proposalCards').replaceChildren()}});
+const oldExportV08=$('export').onclick;
+$('export').onclick=()=>{const i=getAuditInput(),qa=audit(i);const data={version:'0.9-candidate',syntheticOnly:true,record:i.record,rawSource:i.original,currentRawSource:i.raw,rows:i.rows,expenseReview:i.expense,categoryCatalogVersion:CATALOG_VERSION,projectFit:i.fit,risks:i.risks,aiDraft:i.aiDraft,qa,recommendations:proposalCurrent()?recommendations:[],recommendationPackageId:proposalCurrent()?recommendationPackage.packageId:null,recommendationHistory,clarifications:clarificationQueue(qa,proposalCurrent()?recommendations:[]),approval:'NOT APPROVED',otherRules:'Three of fifteen risks; no overall eligibility'};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=u;link.download='review-evidence.json';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
