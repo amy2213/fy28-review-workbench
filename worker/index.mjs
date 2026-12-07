@@ -1,6 +1,7 @@
 import {proposalPackage,validateProposals} from '../ai/recommendations.mjs';
 import {CATALOG} from '../rules/category-catalog.mjs';
 import {RULES} from '../rules/core.mjs';
+import {bucket} from '../engine/risks.mjs';
 import {SCREEN} from '../rules/expense-screen.mjs';
 const ORIGIN='https://amy2213.github.io', MAX_BODY=64000;
 const models=new Set(['openai/gpt-4o-mini','openai/gpt-4.1-mini','openai/gpt-4.1']);
@@ -28,7 +29,21 @@ export function buildPackage(body){
 export function checkPhase(pkg,response,phase){
  const v=validateProposals(pkg,response);if(!v.ok)return v;
  const permitted=phase==='experience'?['experience','delivery','pair','question']:['service','expense','question'];
- if(v.recommendations.some(p=>!permitted.includes(p.kind)))return {ok:false,errors:['Invalid phase.'],recommendations:[]};return v;
+ if(v.recommendations.some(p=>!permitted.includes(p.kind)))return {ok:false,errors:['Invalid phase.'],recommendations:[]};
+ // Conservative AI-only sufficiency checks. These are not binding policy interpretations.
+ // They do not change human review engines and cannot establish substantive allowability.
+ const errors=[];
+ const budget=new Map(pkg.record.evidence.filter(e=>e.type==='budget-source').map(e=>[e.id,e]));
+ for(const p of v.recommendations){
+  if(p.kind==='expense'&&p.status!=='unresolved'&&/5\.5\s*\(g\)/i.test(p.authority)&&!/(?:3\.9|3\.10|5\.5\s*\(h\)|appendix\s*[1-4]\b)/i.test(p.authority))
+   errors.push('Expense support is insufficient: the organizational funding threshold alone does not establish allowability. Cite applicable cost authority or leave unresolved.');
+  if(p.kind==='delivery'&&p.status==='purchased'&&bucket(budget.get(p.target)?.category)==='SALARY'){
+   const rowOnly=p.evidence.every(e=>e.id===p.target);
+   const explicit=p.evidence.some(e=>/\b(?:contract\w*|purchas\w*|outsourc\w*|vendor|subcontract\w*)\b/i.test(e.quote));
+   if(rowOnly&&!explicit)errors.push('Purchased client service needs supporting evidence of contracting or purchasing, not merely a personnel budget entry. Ask a clarification or leave unresolved.');
+  }
+ }
+ return errors.length?{ok:false,errors,recommendations:[]}:v;
 }
 async function authorized(request,env){
  if(typeof env.DEMO_ACCESS_TOKEN!=='string'||env.DEMO_ACCESS_TOKEN.length<24)return false;
@@ -51,10 +66,10 @@ export function providerPackage(pkg,phase){
   'Return exactly one JSON object with packageId copied verbatim from this package, schemaVersion as the number 1, and recommendations as an array.',
   'Use only allowedKinds for this pass. Examples are schemas, not evidence or actual recommendations.',
   'Give every recommendation a unique id and nonempty rationale. Quote source text verbatim from record.evidence; use its exact id. Do not invent evidence or citations.',
-  'Service: status within, outside, support or unresolved; cite authority, name, and proposed-service evidence first (not E-CURRENT).',
-  'Expense: status allowable, unallowable, partial, mixed or unresolved; cite the exact verified target budget row and authority. Omit confirmed or set it to null except for partial/mixed. Partial/mixed confirmed must be supported integer cents within the target amount; partial must be strictly between zero and target amount.',
+  'Service: status within, outside, support or unresolved; cite the specific applicable appendix or RFA provision, name, and proposed-service evidence first (not E-CURRENT).',
+  'Expense: status allowable, unallowable, partial, mixed or unresolved; cite the exact verified target budget row and authority. Omit confirmed or set it to null except for partial/mixed. Partial/mixed confirmed must be supported integer cents within the target amount; partial must be strictly between zero and target amount. Reconciliation or a verified source row is not proof of allowability. RFA 5.5(g) is an organizational funding threshold, not cost allowability authority. Use applicable 3.9, 3.10, 5.5(h) and appendix screening provisions; missing facts or insufficient authority mean unresolved or a clarification question.',
   'Experience: only supplied verifiedServices targets; status demonstrated, none or unresolved; cite E-CURRENT or E-ADDITIONAL.',
-  'Delivery: target verified budget row with its quotation; status purchased, not-purchased or unresolved.',
+  'Delivery: apply the public Risk 12 wording: grant funds used to contract or purchase client services. A personnel title, salary budget, verified row, or funding allocation alone does not establish contracting or purchasing. Distinguish direct staff delivery from external purchased services when actually supported. Do not infer either delivery method from missing evidence. Cite the target row and other relevant exact source evidence; status purchased, not-purchased or unresolved. Ask whether client services are provided directly by employees or contracted when ambiguous.',
   'Pair: cite both verified rows from different broad budget categories; status similar, distinct or unresolved.',
   'Question: use a scoped rule ID, question, rationale and evidence array (may be empty). No duplicate targets. If unsupported, omit the proposal or ask a question; do not fabricate. All suggestions are unverified drafts.'
  ],responseExamples:responseExamples.filter(e=>allowed.includes(e.kind))};
