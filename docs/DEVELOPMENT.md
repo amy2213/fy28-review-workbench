@@ -14,3 +14,6 @@ Each gate requires tests, source traceability, known limitations and reviewer ac
 First vertical slice: ELIG-005G, FY28 RFA §5.5(g). ELIG-005H/I and RISK-011/012/013 are not implemented. No overall eligibility result.
 ## Open issues
 Actual clipboard variants, internal interpretations, approved AI and production environment, and workbook export mapping must be validated privately. Never publish operational examples.
+
+## 0.4 candidate
+G2 evidence model, G5 six public core rule summaries, G6 manual exchange and structural validation added. Full appendix rule catalog, authority checking, financial allowability calculation, approval and final exports are pending. Source matching verifies only quoted text, not interpretation. No official policy interpretations encoded.

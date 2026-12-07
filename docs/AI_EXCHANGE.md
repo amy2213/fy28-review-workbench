@@ -1,0 +1,2 @@
+# AI exchange
+Generate package only after reconciled verified budget and current/proposed narratives. Use fictional data. Copy package to authorized AI, paste JSON result, validate. Each finding must identify its rule and quote original evidence; all five contextual rules must be present. ELIG-005G is code-only; ELIG-005H stays unresolved until amount classification is implemented. A structural pass is not an approval. Full category rule catalog is not implemented. Do not upload applicant records or internal policy. The browser performs no AI network calls.
