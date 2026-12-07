@@ -7,3 +7,6 @@ Added evidence IDs, public core rule summaries, selected category reference, AI 
 
 ## 0.5-candidate
 Added line-level expense assessments, supported allocations, confirmed and possible exposure, strict >25% threshold, source-change invalidation, evidence exports, and public RFA screening questions. Manual classification, not automated allowability. 16 logic scenarios tested during development.
+
+## 0.6-candidate
+Added public category screening catalog and evidence-backed project-fit service inventory, coverage gate, category rule context in AI exchange, stale project-fit checks, and evidence JSON. 13 new logic assertions passed during development. All financial and risk findings remain draft; no official decisions.

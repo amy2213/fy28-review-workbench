@@ -52,3 +52,41 @@ const previousValidate=$('validateAI').onclick;
 $('validateAI').onclick=()=>{if(activePackage&&JSON.stringify(activePackage.expenseScreen?.calculation)!==JSON.stringify(expenseState())){draft=null;$('aiStatus').textContent='Expense review changed. Generate a new AI package.';return}previousValidate()};
 $('response').addEventListener('input',()=>{draft=null;$('aiStatus').textContent='Response edited. Validate again.'});
 $('export').onclick=()=>{const record=currentRecord(),expense=expenseState();const currentDraft=activePackage&&snapshot===JSON.stringify(record)&&JSON.stringify(activePackage.expenseScreen?.calculation)===JSON.stringify(expense)?draft:null;const data={version:'0.5-candidate',syntheticOnly:true,record,rawSource:original,currentRawSource:$('raw').value,rows,expenseReview:expense,aiDraft:currentDraft,approval:'NOT APPROVED',otherRules:'Contextual drafts only; no final determination'};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=u;link.download='review-evidence.json';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+
+
+import {CATALOG,VERSION as CATALOG_VERSION} from '../rules/category-catalog.mjs';
+import {fitReview} from '../engine/project-fit.mjs';
+let serviceRows=[],serviceCounter=0,fitSnapshot='';
+function fitKey(){return JSON.stringify(currentRecord())}
+function selectedBranch(){return CATALOG[$('cat').value]?.find(b=>b.id===$('fitBranch').value)}
+function fitState(){const record=currentRecord();return fitReview(record,$('fitBranch').value,fitSnapshot===fitKey()?serviceRows:[],$('fitComplete').checked&&fitSnapshot===fitKey())}
+function showFit(){const r=fitState();$('fitResult').textContent='ELIG-005I · '+r.authority+'\nProject-fit draft: '+r.result+'\n'+r.issues.join('\n');return r}
+function showCatalog(){const d=$('fitCatalog');d.replaceChildren();const b=selectedBranch();if(!b)return;const parts=[['Authority',[b.authority]],['Eligible service scope',b.services],['Review questions',b.questions],['Exclusions / prohibited items',b.exclusions],['Limits — confirm applicable unit and period',b.limits.map(l=>l.item+': '+[l.dollars!==undefined?fmt(l.dollars*100):'',l.months!==undefined?l.months+' months':'',l.maxParticipants!==undefined?l.maxParticipants+' participants':'',l.maxRequestPercent!==undefined?l.maxRequestPercent+'% of request':''].filter(Boolean).join(' / '))],['Stage and interpretation notes',b.stageNotes]];for(const [heading,items] of parts){if(!items.length)continue;const h=document.createElement('h4');h.textContent=heading;d.append(h);const ul=document.createElement('ul');for(const item of items){const li=document.createElement('li');li.textContent=item;ul.append(li)}d.append(ul)}}
+function resetFit(){serviceRows=[];serviceCounter=0;fitSnapshot='';$('fitComplete').checked=false;$('fitServices').replaceChildren();showFit()}
+function branchOptions(){const select=$('fitBranch');select.replaceChildren();for(const b of CATALOG[$('cat').value]){const o=document.createElement('option');o.value=b.id;o.textContent=b.name;select.append(o)}select.value=CATALOG[$('cat').value].find(b=>b.name===$('serviceCategory').value)?.id||'';if(!select.value){const o=document.createElement('option');o.value='';o.textContent='Select service branch';select.prepend(o);select.value=''}showCatalog();resetFit()}
+function renderServiceRows(){const container=$('fitServices');container.replaceChildren();const record=currentRecord();for(const s of serviceRows){const d=document.createElement('div');d.className='expense';const t=document.createElement('strong');t.textContent=s.id;d.append(t);
+const field=(name,e)=>{const l=document.createElement('label');l.textContent=name;l.append(e);d.append(l);return e};
+const name=field('Proposed service or supporting activity',document.createElement('input'));name.value=s.name;
+const ref=field('Source evidence',document.createElement('select'));for(const e of record.evidence){const o=document.createElement('option');o.value=e.id;o.textContent=e.id+' · '+(e.item||e.type);ref.append(o)}ref.value=s.evidenceId;
+const quote=field('Exact source quotation',document.createElement('textarea'));quote.value=s.quote;
+const status=field('Scope classification',document.createElement('select'));for(const [v,label] of [['unresolved','Unresolved'],['within','Within selected scope'],['outside','Outside selected scope'],['support','Supporting activity / not a stand-alone service']]){const o=document.createElement('option');o.value=v;o.textContent=label;status.append(o)}status.value=s.status;
+const authority=field('Governing citation',document.createElement('input'));authority.value=s.authority;
+const rationale=field('Reason / clarification needed',document.createElement('textarea'));rationale.value=s.rationale;
+const checked=document.createElement('input');checked.type='checkbox';checked.checked=s.verified;field('I verified the service classification against original evidence and authority',checked);
+function update(){Object.assign(s,{name:name.value,evidenceId:ref.value,quote:quote.value,status:status.value,authority:authority.value,rationale:rationale.value,verified:false});checked.checked=false;$('fitComplete').checked=false;showFit()}
+for(const e of [name,ref,quote,status,authority,rationale])e.addEventListener('input',update);
+checked.onchange=()=>{s.verified=checked.checked;$('fitComplete').checked=false;showFit()};
+const remove=document.createElement('button');remove.textContent='Remove service';remove.onclick=()=>{serviceRows=serviceRows.filter(x=>x!==s);$('fitComplete').checked=false;renderServiceRows();showFit()};d.append(remove);container.append(d)}}
+$('cat').addEventListener('change',branchOptions);
+$('serviceCategory').addEventListener('input',branchOptions);
+$('fitBranch').onchange=()=>{const b=selectedBranch();$('serviceCategory').value=b?.name||'';resetFit();showCatalog()};
+$('addService').onclick=()=>{const b=selectedBranch();if(!b){$('fitResult').textContent='Select the applicable service branch first.';return}if(fitSnapshot!==fitKey()){serviceRows=[];serviceCounter=0;fitSnapshot=fitKey()}serviceRows.push({id:'S'+String(++serviceCounter).padStart(3,'0'),name:'',evidenceId:'E-PROPOSED',quote:'',status:'unresolved',authority:b.authority,rationale:'',verified:false});$('fitComplete').checked=false;renderServiceRows();showFit()};
+$('fitComplete').onchange=showFit;
+document.querySelector('main').addEventListener('input',e=>{if(!e.target.closest('#fitServices')&&!['fitComplete','fitBranch','package','response'].includes(e.target.id)&&fitSnapshot&&fitSnapshot!==fitKey())resetFit()});
+for(const id of ['demo','parse'])$(id).addEventListener('click',()=>{branchOptions();resetFit()});
+branchOptions();
+const genV05=$('makePackage').onclick;
+$('makePackage').onclick=()=>{genV05();if(activePackage){activePackage.categoryScreen={version:CATALOG_VERSION,branches:CATALOG[$('cat').value],selected: selectedBranch()?.id||null,projectFit:fitState()};$('package').value=JSON.stringify(activePackage,null,2)}};
+const validateV05=$('validateAI').onclick;
+$('validateAI').onclick=()=>{if(activePackage&&JSON.stringify(activePackage.categoryScreen?.projectFit)!==JSON.stringify(fitState())){draft=null;$('aiStatus').textContent='Project-fit evidence changed. Generate a new package.';return}validateV05()};
+$('export').onclick=()=>{const record=currentRecord(),expense=expenseState(),projectFit=fitState();const currentDraft=activePackage&&snapshot===JSON.stringify(record)&&JSON.stringify(activePackage.expenseScreen?.calculation)===JSON.stringify(expense)&&JSON.stringify(activePackage.categoryScreen?.projectFit)===JSON.stringify(projectFit)?draft:null;const data={version:'0.6-candidate',syntheticOnly:true,record,rawSource:original,currentRawSource:$('raw').value,rows,expenseReview:expense,categoryCatalogVersion:CATALOG_VERSION,projectFit,aiDraft:currentDraft,approval:'NOT APPROVED',otherRules:'Contextual drafts only; no final determination'};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=u;link.download='review-evidence.json';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
