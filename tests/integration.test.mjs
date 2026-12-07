@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {fixtures} from './fixtures/reviews.mjs';
+import {parse,calculate} from '../engine/budget.mjs';
+import {makeEvidence} from '../data/evidence.mjs';
+import {CATALOG} from '../rules/category-catalog.mjs';
+import {expenseReview} from '../engine/allowability.mjs';
+import {fitReview} from '../engine/project-fit.mjs';
+import {riskReview} from '../engine/risks.mjs';
+import {audit} from '../qa/audit.mjs';
+import {approve,approvedBundle,csv,docx,issueKey} from '../exports/output.mjs';
+import {dashboardModel} from '../interface/dashboard-model.mjs';
+for(const f of fixtures){
+ const raw=f.rows.map(r=>r.slice(0,3).join('|')).join('\n'),rows=parse(raw).map(r=>({...r,verified:true}));
+ const branch=CATALOG[f.category].find(x=>x.id===f.branch),record=makeEvidence({requestId:'E2E-'+f.category,category:f.category,serviceCategory:branch.name,requestedAmountCents:10000000,current:f.current,proposed:f.proposed,rows,calculation:calculate(10000000,rows,true)});
+ const assessments=Object.fromEntries(rows.map((r,i)=>[r.id,{status:f.rows[i][3]?'unallowable':'allowable',verified:true,rationale:'Fictional classification',authority:branch.authority,evidence:r.source}]));
+ const expense=expenseReview(10000000,rows,assessments,true);
+ const s={id:'S001',name:f.service,status:f.scope,verified:true,evidenceId:'E-PROPOSED',quote:f.proposed,authority:branch.authority,rationale:'Fictional scope classification'};
+ const fit=fitReview(record,f.branch,[s],true);
+ const a=(status,evidence)=>({status,evidence,verified:true,rationale:'Fictional risk classification'});
+ const ev=r=>({id:r.id,quote:r.source});
+ const risks=riskReview(record,fit,{experience:{S001:a(f.experience,[{id:'E-CURRENT',quote:f.current}])},delivery:Object.fromEntries(rows.map((r,i)=>[r.id,a(f.rows[i][4]?'purchased':'not-purchased',[ev(r)])])),pairs:f.pair?[{left:rows[0].id,right:rows[1].id,...a('similar',rows.map(ev))}]:[],completeExperience:true,completeServices:true,completeDelivery:true,completePairs:true});
+ const input={record,rows,raw,original:raw,complete:true,expense,fit,risks,completeServices:true,completeExperience:true,completeDelivery:true,completePairs:true,aiUsed:false,aiCurrent:false};
+ const qa=audit(input);assert.equal(qa.blockers,0,JSON.stringify(qa.issues));assert.deepEqual(qa.findings.map(x=>x.result),f.expected);
+ const data={record,rows,expenseReview:expense,projectFit:fit,risks,qa,recommendationOpen:false};const notes=Object.fromEntries(qa.issues.filter(i=>i.severity==='REVIEW').map(i=>[issueKey(i),'Synthetic review resolution']));
+ const approval=approve(data,notes,'Fictional Reviewer',true,'2026-12-06T00:00:00Z');const bundle=approvedBundle(data,approval);
+ assert.ok(csv(bundle).includes('E2E-'+f.category));assert.ok(docx(bundle).length>1000);assert.equal(dashboardModel(input,qa).resolved,6);
+ assert.throws(()=>approvedBundle({...data,record:{...record,requestId:'changed'}},approval));
+ assert.equal(audit({...input,raw:raw+'\nchanged'}).status,'BLOCKED');
+ console.log(f.category+' integrated engine and export fixture passed');
+}

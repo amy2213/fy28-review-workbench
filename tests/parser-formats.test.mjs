@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {parse,cents,calculate} from '../engine/budget.mjs';
+for(const s of ['1,00','12,34.56','1$2','$$10','1 000','-10','(10)','1e3','10.001',''])assert.equal(cents(s),null,s);
+assert.equal(cents('$ 1,234.56'),123456);
+assert.equal(cents('0.01'),1);
+let raw='Budget Category\tDescription\tUnit Cost\tRequested Amount\nSupplies\tPaper\t5\t100\nSalary & Fringe\tStaff\t100\t400\nGrand Total\t500';
+let rows=parse(raw);assert.equal(rows.length,4);assert.equal(rows[0].excluded,true);assert.equal(rows[1].amount,10000);assert.equal(rows[2].amount,40000);assert.equal(rows[3].excluded,true);assert.equal(rows[3].amount,50000);assert.deepEqual(rows.map(r=>r.source),raw.split('\n'));assert.ok(rows.every(r=>!r.verified));
+raw='Salary & Fringe\nStaff\t800\nSupplies\nPaper\t200\nTotal\t1,000';
+rows=parse(raw);assert.equal(rows[1].category,'Salary & Fringe');assert.equal(rows[3].category,'Supplies');assert.equal(calculate(100000,rows.filter(r=>!r.excluded).map(r=>({...r,verified:true})),true).result,'TRUE');
+rows=parse('Category,Description,Requested Amount\nSupplies,"Paper, pens","$1,000.00"\nPersonnel,"Staff ""A""",400');assert.equal(rows[1].item,'Paper, pens');assert.equal(rows[1].amount,100000);assert.equal(rows[2].item,'Staff "A"');
+rows=parse('Category\tDescription\tAmount\tRequested Amount\nSupplies\tPaper\t10\t100');assert.equal(rows[1].amount,null);
+assert.equal(parse('Supplies\tPaper\t100\t200')[0].amount,null);
+assert.equal(parse('Supplies,"Unclosed,100')[0].amount,null);
+assert.equal(parse('Supplies|Paper|1,00')[0].amount,null);
+assert.equal(parse('Supplies|Paper|100')[0].verified,false);
+assert.equal(parse('Unknown|Item|100')[0].included,null);
+assert.equal(parse('Total wellness service|Item|100')[0].excluded,undefined);

@@ -1,4 +1,4 @@
-name: Design QA
+name: Engineering QA
 on:
   push:
     branches: [main]
@@ -20,5 +20,5 @@ jobs:
         run: npm install --no-save --ignore-scripts @playwright/test@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Design acceptance checks
+      - name: Browser acceptance and end-to-end review checks
         run: npx playwright test

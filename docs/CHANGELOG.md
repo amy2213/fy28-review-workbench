@@ -37,3 +37,6 @@ Added responsive contextual intelligence panel, six determination contexts, sour
 
 ## 0.11.4-candidate
 Design QA fixes and automated native regression/Playwright workflow. Full visual and policy acceptance pending.
+
+## 0.12-candidate
+Conservative parser improvements; full fictional review flows and exports across GEN, HTX, VMH and VTC. CI expanded to engineering QA.

@@ -50,3 +50,6 @@ Contextual intelligence rail with governing authority, evidence, reviewer assess
 
 ## 0.11.4 candidate
 Design QA remediation, live state summary, compact mobile defaults, focus and target improvements, contrast token checks and browser QA suite. Actual CI/browser outcomes must be verified. No decision engine changes.
+
+## 0.12 candidate
+Expanded parser and four category integration/browser review fixtures; export archive validation and outbound request checks. Acceptance pending CI results. No new official policy interpretations.
