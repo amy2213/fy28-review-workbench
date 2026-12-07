@@ -1,0 +1,17 @@
+import {cents,classify,calculate,parse} from '../engine/budget.mjs';
+import assert from 'node:assert/strict';
+const r=(amount,included=true,verified=true)=>({amount,included,verified});
+assert.equal(cents('1,000.05'),100005);
+assert.equal(cents(''),null);
+assert.equal(cents('1.001'),null);
+for(const [n,expected] of [[1999,'FALSE'],[2000,'TRUE'],[2001,'TRUE']]) assert.equal(calculate(10000,[r(n),r(10000-n,false)],true).result,expected);
+assert.equal(calculate(10000,[r(2000),r(8000,false)],false).result,'UNABLE TO DETERMINE');
+assert.equal(calculate(10000,[r(2000)],true).result,'UNABLE TO DETERMINE');
+assert.equal(calculate(10000,[r(10000,null)],true).result,'UNABLE TO DETERMINE');
+assert.equal(calculate(10000,[r(10000,true,false)],true).result,'UNABLE TO DETERMINE');
+assert.equal(classify('Other Direct Services','Software'),true);
+assert.equal(parse('unrecognized')[0].amount,null);
+const rows=parse("Salary & Fringe\tCounselor\t150000\nSupplies\tProgram supplies\t5000\nODC\tSoftware\t5000\nODC\tMarketing & Outreach\t10000\nIDC\tAdministrative & Facilities\t20000").map(x=>({...x,verified:true}));
+assert.equal(calculate(19000000,rows,true).included,4000000);
+assert.equal(calculate(19000000,rows,true).result,'TRUE');
+console.log('14 assertions passed');

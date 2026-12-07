@@ -1,0 +1,16 @@
+# Development baseline
+Status: G1 initialized; G2–G4 candidate, not accepted.
+## Decisions
+- Public source, fictional examples only; no agency internal materials.
+- Single reviewer; paste intake and budget; browser memory only.
+- Use stable rule IDs, not spreadsheet letters.
+- AI is optional, manual exchange initially, provider-independent. Never send operational information without authorization.
+- Do not treat AI suggestions as approved findings.
+- Outputs planned: workbook-ready results, Word report, evidence record.
+## Gates
+G1 repository standards; G2 data model; G3 adaptive parser; G4 deterministic calculations; G5 public authority rule library; G6 AI interchange; G7 six decision modules; G8 QA; G9 interface/export; G10 acceptance.
+Each gate requires tests, source traceability, known limitations and reviewer acceptance.
+## Scope
+First vertical slice: ELIG-005G, FY28 RFA §5.5(g). ELIG-005H/I and RISK-011/012/013 are not implemented. No overall eligibility result.
+## Open issues
+Actual clipboard variants, internal interpretations, approved AI and production environment, and workbook export mapping must be validated privately. Never publish operational examples.
