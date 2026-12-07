@@ -6,10 +6,13 @@ Independent experimental grant-review assistant. Not an official agency product 
 [Open demonstration](https://amy2213.github.io/fy28-review-workbench/) · [Release notes](docs/RELEASE_NOTES.md) · [Acceptance status](docs/RELEASE_ACCEPTANCE.md)
 
 ## Capabilities
-Five workspaces cover intake, budget analysis, contextual review, structural QA and scoped reviewer approval/export. Six findings: RFA §5.5(g), (h), (i), and Table B risks 11–13. Four category guides (GEN, HTX, VMH, VTC), 14 service branches, integer-cent calculations, reviewer classifications, optional manual structured AI exchange, evidence-linked review, responsive light/dark UI, and generic CSV, Word and JSON outputs. The optional integrated AI gateway is implemented but disabled pending live deployment and acceptance. No durable case storage or overall eligibility decision.
+Five workspaces cover intake, budget analysis, contextual review, structural QA and scoped reviewer approval/export. Six findings: RFA §5.5(g), (h), (i), and Table B risks 11–13. Four category guides (GEN, HTX, VMH, VTC), 14 service branches, integer-cent calculations, reviewer classifications, optional manual structured AI exchange, evidence-linked review, responsive light/dark UI, and generic CSV, Word and JSON outputs. The separate AI gateway is deployed and has demonstrated live two-pass connectivity with fictional data. The integrated browser feature remains disabled pending model-quality and integration acceptance. No durable case storage or overall eligibility decision.
 
 ## Quick start
 Expand Quick start & review guide and load the fictional example. Verify each original budget row, reconcile funding, assess expenses, services and risks, run QA, resolve concerns and attest. Download results. The example is not a completed review. Closing/reloading can lose entries; downloads remain on the device.
+
+## Current build status | 2026-12-07
+See the [build status and next checkpoint](docs/BUILD_STATUS.md) for the verified commit, deployment evidence, pilot findings and remaining gates. The latest code passed 14 native test files and 16 browser tests. Live AI quality did not pass acceptance: two nonempty responses, three empty responses, two validation failures and one quota rejection across eight planned requests. Corrective code passed CI; updated Worker deployment and live retest remain unconfirmed.
 
 ## Integrated AI (disabled)
 See [gateway deployment and acceptance](docs/AI_GATEWAY.md). Separate Cloudflare Worker and OpenRouter secret bindings; fictional data only. The existing manual exchange remains available.
@@ -25,4 +28,4 @@ See [gateway deployment and acceptance](docs/AI_GATEWAY.md). Separate Cloudflare
 ## Local testing
 Node 22: `node --test tests/*.test.mjs`. For browser tests install `@playwright/test@1.56.1`, run `npx playwright install chromium`, then `npx playwright test` (starts its own local server). To explore without tests run `python3 -m http.server 4173 --bind 127.0.0.1` and open http://127.0.0.1:4173/. CI uses Ubuntu 24.04.
 
-Last verified baseline: 96568a10ee35b83d5db6a505922d2597db424501, CI run 47749073375 (13 native files, 15 browser tests, zero failures). The v1.0 candidate requires its own passing acceptance and deployment. Operational authorization remains open.
+Latest verified code baseline: Code revision: `82ded2245d6c4932240312ef475ac475d25cff38`. [Release Acceptance #47824726425](https://github.com/amy2213/fy28-review-workbench/actions/runs/47824726425): 14/14 native test files, 16/16 Chromium tests, zero failures; four fictional manual-review/engine flows, mocked gateway regressions and export tests. [Pages #47824725099](https://github.com/amy2213/fy28-review-workbench/actions/runs/47824725099): successful for the same revision. 1,000-row parser/calculation smoke: 11.9 ms on CI runner; not end-to-end review time. Operational authorization remains open.

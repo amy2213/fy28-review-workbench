@@ -1,10 +1,10 @@
 # AI gateway deployment | v1.1.0-rc.1
-Fictional data only. The gateway code is implemented; no live Worker, secret binding, provider call or production authorization is verified. The browser integration is disabled by default in automation/config.mjs. Keep it disabled until the following acceptance steps succeed.
+Fictional data only. The gateway is implemented and an earlier Worker revision is deployed with owner-confirmed secret configuration and live provider connectivity. Quality acceptance is not passed. Latest corrective Worker deployment is unconfirmed. See [build status](BUILD_STATUS.md). The browser integration is disabled by default in automation/config.mjs. Keep it disabled until the following acceptance steps succeed.
 
 ## Deployment prerequisites
 Use the same Cloudflare account as Logical Steps, but create a separate Worker named fy28-review-api and a separate OpenRouter key with a small spending limit. No key or demo access token in GitHub, source, frontend variables, screenshots or chat. No real applicant information.
 
-From a local clone of this repository (Node/npm and Git installed), run:
+For initial installation only, from a local clone (Node/npm and Git installed), run:
 ```powershell
 git pull
 cd worker
@@ -15,7 +15,7 @@ npx wrangler@4 secret put DEMO_ACCESS_TOKEN
 ```
 Use the interactive secret prompts. The demo access token must be a separately generated random secret of at least 24 characters. Do not paste it here. Configure OpenRouter spending limits; this is separate from the Worker quota. Default model is openai/gpt-4o-mini; allowlisted alternatives are openai/gpt-4.1-mini and openai/gpt-4.1. Verify provider availability and cost before changing.
 
-Verify the deployed workers.dev origin. The planned origin is https://fy28-review-api.logicalstepsdash.workers.dev, inferred from the Logical Steps configuration, not independently confirmed. If Cloudflare assigns another origin, update both automation/config.mjs and the HTML CSP exact-origin allowlist, plus corresponding tests. The current app is explicitly disabled.
+Verify the deployed workers.dev origin. The configured origin https://fy28-review-api.logicalstepsdash.workers.dev was confirmed by owner-provided deployment output. If Cloudflare assigns another origin, update both automation/config.mjs and the HTML CSP exact-origin allowlist, plus corresponding tests. The current app is explicitly disabled.
 
 ## Acceptance sequence
 1. Native gateway tests and browser regression pass. Test wrong origin, absent/invalid access token, malformed/oversized payload, stale package, and rate limit. Test actual deployed Worker with fictional request and verify no source/credentials in logs. Use a separate OpenRouter key; verify spending cap.
@@ -31,3 +31,7 @@ The first live synthetic request reached the provider but was rejected by the sh
 
 ## Live synthetic pilot quality update
 Both phases produced structurally valid live responses on a minimal counseling fixture. Two observed quality concerns: citing the organizational funding threshold alone as expense authority; treating a personnel entry alone as purchased client services. Added targeted AI-only sufficiency checks, explicit prompt guidance and regression tests. Ambiguous evidence should remain unresolved or prompt clarification. A keyword-based screening check is deliberately conservative and cannot establish semantic correctness. It can miss alternate descriptions or reject insufficiently documented valid cases. Human engines and public rule text unchanged. Browser remains disabled until live revalidation and cross-category tests. No real applications permitted.
+
+## Current update procedure and quality gate (2026-12-07)
+Existing installation: from the worker directory use `cd ..; git pull; cd worker; npx wrangler@4 deploy`. Do not recreate secrets. Confirm the source revision and deployed version. GitHub Pages does not update this Worker. Last reported deployed source f5528d0; corrective source 82ded22 passed CI but is not confirmed live. Do not rerun the batch while quota is exhausted; quota resets at UTC hour/day boundaries. Keep the existing ten/hour and forty/day limits. Each accepted gateway request can invoke the model twice.
+The four-category batch exposed empty successful responses, two failed validations, and incorrect Risk 12/13 reasoning. Latest code rejects empty recommendation lists and exposes API coverage metadata (TARGETS_PRESENT, PARTIAL_DRAFT, CLARIFICATIONS_ONLY), including missing target IDs and unassessed pair counts. Conservative risk screens are incomplete heuristics, not policy engines. No browser coverage display yet; no claims of completeness. Benchmark candidate GPT-4.1 mini only after owner approval, identical fictional fixtures and current provider pricing/availability checks. See [build status](BUILD_STATUS.md). Never record raw provider responses containing secrets or actual applicant data.

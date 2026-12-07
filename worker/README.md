@@ -1,2 +1,2 @@
 # FY28 fictional AI Worker
-See [deployment guide](../docs/AI_GATEWAY.md). Never commit credentials or actual applicant data.
+See [deployment guide](../docs/AI_GATEWAY.md) and [current build status](../docs/BUILD_STATUS.md). Never commit credentials or actual applicant data. Separate Worker, default OpenRouter model openai/gpt-4o-mini, 10/hour and 40/day shared request quota. One bounded repair attempt; no final determinations. From this directory, update with `cd ..; git pull; cd worker; npx wrangler@4 deploy`. Existing secrets remain configured; do not recreate them unless needed. Last owner-confirmed deployment f5528d0; latest corrective code 82ded22 has passed CI but is not confirmed live. Integrated browser feature remains disabled.

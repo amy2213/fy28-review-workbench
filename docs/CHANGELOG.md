@@ -46,3 +46,6 @@ Grouped budget header fix; review concern for unsuggested excluded rows; public 
 
 ## 1.0.0-rc.1
 Public demonstration candidate with onboarding, export metadata, architecture and release acceptance register.
+
+## 1.1.0-rc.1 | 2026-12-07
+Implemented access-controlled two-pass Cloudflare/OpenRouter gateway, fictional-data consent, stale response checks, unverified draft application and manual fallback. Live connectivity confirmed. Added phase-specific contracts and one bounded repair attempt, targeted citation and delivery safeguards, nonempty response validation and draft coverage metadata. Pilot quality acceptance remains open; integrated browser flag false. See [build status](BUILD_STATUS.md) for commit and test evidence.

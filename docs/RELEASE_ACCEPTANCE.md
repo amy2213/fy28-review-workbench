@@ -1,16 +1,22 @@
-# Release acceptance | 1.0.0-rc.1
-Candidate only until exact-commit CI and Pages deployment succeed.
-| Gate | Required result |
+# Release acceptance | 1.1.0-rc.1
+Updated 2026-12-07. Software regression evidence is separate from live AI quality, browser feature acceptance and operational authorization.
+Code revision: `82ded2245d6c4932240312ef475ac475d25cff38`. [Release Acceptance #47824726425](https://github.com/amy2213/fy28-review-workbench/actions/runs/47824726425): 14/14 native test files, 16/16 Chromium tests, zero failures; four fictional manual-review/engine flows, mocked gateway regressions and export tests. [Pages #47824725099](https://github.com/amy2213/fy28-review-workbench/actions/runs/47824725099): successful for the same revision. 1,000-row parser/calculation smoke: 11.9 ms on CI runner; not end-to-end review time.
+| Gate | Result |
 |---|---|
-| Native suite | 13/13 files pass |
-| Browser suite | 16/16 tests pass, including four complete fictional cases, security and onboarding |
-| Exports | Three downloads per case; versioned JSON; DOCX ZIP/CRC/XML and CSV scoped findings |
-| Help | Accessible keyboard operation; does not invalidate approved review |
-| Scope | Synthetic only, no nonpublic information, no live AI |
-| Deployment | Successful Pages run for exact candidate commit |
-## Last verified baseline
-96568a10ee35b83d5db6a505922d2597db424501; CI run 47749073375: 13 native files, 15 Chromium tests, four complete cases, zero failures; Pages run 47749072029 succeeded. 1,000-row parser/calculation smoke 27.8 ms on CI runner, not complete review time.
-## Rollback
-Retained branch baseline/v0.13-verified points to 96568a10ee35b83d5db6a505922d2597db424501. Use reviewed version-controlled restoration and rerun tests/Pages; no force push. Record incident, corrective commit and evidence. Candidate acceptance remains pending until verified.
-## Operational gates remain open
-Comprehensive policy and appendix acceptance, actual portal data formats, Office rendering, independent security and accessibility, timed reviewer trial, approved AI environment and written organizational authorization. No actual applicant data in public instance. No claimed time savings.
+| Native regression | PASS, 14 files |
+| Browser regression (gateway disabled) | PASS, 16 tests |
+| Exact-commit Pages deployment | PASS |
+| Separate Worker deployment | Earlier revision confirmed by owner terminal; latest corrective revision not confirmed |
+| Live authentication/provider connectivity | PASS for two minimal fictional phases |
+| Live cross-category model quality | NOT ACCEPTED; 2 nonempty, 3 empty, 2 validation failures, 1 rate limited |
+| Corrective mocked regressions | PASS; live revalidation pending |
+| Enabled browser end-to-end | OPEN; feature flag false |
+| Independent operational approval | OPEN; no real data permitted |
+
+Acceptance requires meaningful evidence-backed drafts or justified abstentions, no silent missing coverage, human-adjudicated rule/citation quality, stale/negative tests and documented owner approval. A green mock suite does not establish model accuracy. See [build status](BUILD_STATUS.md) for next steps and [AI gateway](AI_GATEWAY.md).
+
+## Historical v1.0 and rollback
+v1.0 code revision `290a88c6fbc6b4880c3023c74a2845a13ed72ebf`: CI 47750668671 and Pages 47750667496 succeeded (13 native files, 16 browser tests). Earlier branch baseline/v0.13-verified points to `96568a10ee35b83d5db6a505922d2597db424501`. Restore through reviewed version-controlled changes and rerun tests/Pages. Worker rollback/credential revocation is separate. No force push.
+
+## Operational gates
+Comprehensive policy and appendix acceptance, real portal formats, Office rendering, independent security and accessibility, timed authorized reviewer trial, approved AI environment and written organizational authorization remain open. No actual applicant data in public instance or claimed time savings.

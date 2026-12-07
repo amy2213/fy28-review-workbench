@@ -1,12 +1,13 @@
-# Architecture and technical debt | 1.0.0-rc.1
+# Architecture and technical debt | 1.1.0-rc.1
 ## Boundaries
-Static HTML/CSS and ES modules. Browser-local session, no backend or external AI service. All public usage is fictional only. Intake and source capture flow into evidence, scoped engines, structural audit, snapshot-bound human approval and local exports. Optional manual AI JSON is untrusted and validated before draft application.
+Static HTML/CSS and ES modules. Browser-local case session; separate optional Cloudflare Worker calls OpenRouter for fictional data only. Integrated browser access is disabled pending acceptance. All public usage is fictional only. Intake and source capture flow into evidence, scoped engines, structural audit, snapshot-bound human approval and local exports. Optional manual AI JSON is untrusted and validated before draft application.
 | Layer | Modules | Responsibility |
 |---|---|---|
 | Source | engine/budget.mjs, data/evidence.mjs | Parse, cents, preserve original rows and evidence IDs |
 | Authority | rules/core.mjs, expense-screen.mjs, category-catalog.mjs | Public screening guides |
 | Logic | engine/budget.mjs, allowability.mjs, project-fit.mjs, risks.mjs | Thresholds, classifications, coverage |
 | AI | ai/exchange.mjs, recommendations.mjs | Manual exchange, exact quotes, draft patches |
+| Gateway | worker/index.mjs, automation/client.mjs, config.mjs, coverage.mjs | Optional authenticated two-pass provider drafts, shared quota, validation/repair, draft coverage; browser flag false |
 | QA | qa/audit.mjs | Independent structural and arithmetic checks |
 | Output | exports/output.mjs | Approval snapshot, CSV, DOCX, JSON |
 | UI | interface/app.mjs, workspace.mjs, dashboard*, context*, workspace.css | Session, review navigation, evidence views, appearance |
@@ -20,5 +21,7 @@ Reviewed HTML, navigation, approval/output adapter, structural audit and prior C
 - High: browser session is not secure persistence, case isolation, tamper-resistant audit trail or digital signature. Separate authorized architecture required.
 - Medium: selected delimited layouts only; multiline CSV, arbitrary portal layouts, merged cells and complex allocations need representative testing.
 - Medium: actual Office rendering, destination mapping, Safari/device and assistive-technology acceptance remain open.
-- Medium: no live AI integration or validated model performance. Manual fictional exchange only.
+- High: live AI connectivity confirmed; substantive model quality not accepted. Need coverage-aware browser status and enabled-browser regressions, live model benchmark, controlled deployment and policy acceptance.
 No nonpublic interpretations or restricted records committed.
+
+Current implementation and evidence: [build status](BUILD_STATUS.md).

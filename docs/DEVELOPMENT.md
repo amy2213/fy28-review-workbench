@@ -1,5 +1,5 @@
 # Development baseline
-Status: G1 initialized; G2–G4 candidate, not accepted.
+Current status: v1.1.0-rc.1 public candidate. See [build status](BUILD_STATUS.md) and [release acceptance](RELEASE_ACCEPTANCE.md); historical milestones below.
 ## Decisions
 - Public source, fictional examples only; no agency internal materials.
 - Single reviewer; paste intake and budget; browser memory only.
@@ -10,7 +10,7 @@ Status: G1 initialized; G2–G4 candidate, not accepted.
 ## Gates
 G1 repository standards; G2 data model; G3 adaptive parser; G4 deterministic calculations; G5 public authority rule library; G6 AI interchange; G7 six decision modules; G8 QA; G9 interface/export; G10 acceptance.
 Each gate requires tests, source traceability, known limitations and reviewer acceptance.
-## Scope
+## Historical initial scope
 First vertical slice: ELIG-005G, FY28 RFA §5.5(g). ELIG-005H/I and RISK-011/012/013 are not implemented. No overall eligibility result.
 ## Open issues
 Actual clipboard variants, internal interpretations, approved AI and production environment, and workbook export mapping must be validated privately. Never publish operational examples.
@@ -59,3 +59,6 @@ Operational gate register, public rule traceability, synthetic reviewer guide, s
 
 ## 1.0.0-rc.1
 Public demonstration candidate: consolidated documentation, onboarding, version metadata, technical debt register and final acceptance tests. Baseline retained. Operational authorization remains open.
+
+## 1.1.0-rc.1
+Two-pass optional gateway implemented, deployed and live connectivity demonstrated for fictional records. Browser integration disabled. Public rule scope unchanged. Corrective native/browser suite passes; live quality gate remains open. See [build status](BUILD_STATUS.md) for current backlog and verification evidence.
