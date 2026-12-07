@@ -29,7 +29,7 @@ const notes=Object.fromEntries(q.issues.map(i=>[issueKey(i),'Verified synthetic 
 assert.ok(csv(bundle).includes('"\'=1+1"'));assert.equal(xml('<script>&'), '&lt;script&gt;&amp;');
 assert.throws(()=>approvedBundle({...data,recommendationOpen:true},approval));
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-for(const directive of ["connect-src 'none'","script-src 'self'","object-src 'none'","form-action 'none'","base-uri 'none'"])assert.ok(html.includes(directive),directive);
+for(const directive of ["connect-src https://fy28-review-api.logicalstepsdash.workers.dev","script-src 'self'","object-src 'none'","form-action 'none'","base-uri 'none'"])assert.ok(html.includes(directive),directive);
 for(const folder of ['interface','ai','engine','data','qa','exports','rules'])for(const name of readdirSync(new URL('../'+folder+'/',import.meta.url)).filter(x=>x.endsWith('.mjs'))){const source=readFileSync(new URL('../'+folder+'/'+name,import.meta.url),'utf8');assert.ok(!/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|eval)\s*\(|\b(?:localStorage|sessionStorage|indexedDB)\b|\.innerHTML\s*=/.test(source),folder+'/'+name);}
 const large=Array.from({length:1000},(_,i)=>'Personnel|Fictional item '+i+'|100').join('\n');
 const start=performance.now();const many=parse(large).map(r=>({...r,verified:true}));const result=calculate(10000000,many,true);const elapsed=performance.now()-start;

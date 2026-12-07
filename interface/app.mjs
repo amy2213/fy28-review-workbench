@@ -204,3 +204,54 @@ export function readDashboardState(){const input=getAuditInput();return {input,q
 
 // Read-only contextual view of current evidence, validated recommendations and QA.
 export function readContextState(){const {input,qa}=readDashboardState();const current=proposalCurrent();const targets=verifiedServiceTargets();const rec=current?recommendations.filter(p=>p.kind!=='experience'||JSON.stringify(targets.find(s=>s.id===p.target))===JSON.stringify(recommendationPackage.verifiedServices.find(s=>s.id===p.target))):[];return {input,qa,branch:selectedBranch()||null,recommendationCurrent:current,recommendations:rec}}
+
+
+import {GATEWAY_ENABLED} from '../automation/config.mjs';
+import {requestDraft} from '../automation/client.mjs';
+let integratedPackageId=null,integratedPhase=null,integratedBusy=false;
+const pendingIntegrated=()=>recommendationPackage&&recommendations.some(p=>!p.disposition||p.disposition==='retained');
+function refreshIntegrated(){
+ $('runIntegratedAI').disabled=!GATEWAY_ENABLED||integratedBusy;
+ $('applyIntegratedAI').disabled=!GATEWAY_ENABLED||integratedBusy||!integratedPackageId||recommendationPackage?.packageId!==integratedPackageId||!proposalCurrent()||!recommendations.some(p=>!p.disposition&&p.kind!=='question');
+}
+$('gatewayState').textContent=GATEWAY_ENABLED?'Access-controlled fictional AI gateway. Sending data is optional.':'Gateway not connected or enabled. Manual exchange remains available.';
+$('runIntegratedAI').onclick=async()=>{
+ if(integratedBusy||!GATEWAY_ENABLED)return;
+ const access=$('gatewayAccess').value;$('gatewayAccess').value='';
+ try{
+  if(!$('syntheticConsent').checked||!access.trim())throw Error('Confirm fictional data and provide the demo access code.');
+  if(pendingIntegrated())throw Error('Resolve or discard the current suggestions before another pass.');
+  const r=currentRecord(),targets=verifiedServiceTargets(),phase=$('integratedPhase').value;
+  if(phase==='experience'&&(!targets.length||!$('fitComplete').checked||fitSnapshot!==fitKey()))throw Error('Verify the full proposed service inventory before the risk pass.');
+  const pkg=proposalPackage(r,selectedBranch(),phase==='experience'?targets:[],{core:RULES,expense:SCREEN.map(([citation,title,question])=>({citation,title,question})),category:CATALOG[r.category]},crypto.randomUUID());
+  const snapshot=()=>JSON.stringify({audit:getAuditInput(),packageId:recommendationPackage?.packageId||null,targets:verifiedServiceTargets(),history:recommendationHistory,phase:$('integratedPhase').value,consent:$('syntheticConsent').checked});
+  const start=snapshot();integratedBusy=true;refreshIntegrated();$('integratedStatus').textContent='Requesting AI draft. No verification or approval will be set.';
+  const result=await requestDraft(pkg,{access,phase,confirmed:true});
+  if(start!==snapshot())throw Error('Review changed during analysis. Response discarded; run again.');
+  const v=validateProposals(pkg,result.response);if(!v.ok)throw Error('AI response failed source validation.');
+  const permitted=phase==='experience'?['experience','delivery','pair','question']:['service','expense','question'];
+  if(v.recommendations.some(p=>!permitted.includes(p.kind)))throw Error('AI response contained an out-of-phase suggestion.');
+  if(recommendationPackage)recommendationHistory.push({packageId:recommendationPackage.packageId,disposition:'previous exchange archived',priorRecommendations:JSON.parse(JSON.stringify(recommendations))});
+  recommendationPackage=pkg;recommendationKey=proposalKey();recommendations=v.recommendations.map(p=>({...p,disposition:null}));integratedPackageId=pkg.packageId;integratedPhase=phase;
+  recommendationHistory.push({packageId:pkg.packageId,disposition:'integrated draft received',phase,model:result.model});
+  $('proposalPackage').value=JSON.stringify(pkg,null,2);$('proposalResponse').value=JSON.stringify(result.response,null,2);$('proposalStatus').textContent=recommendations.length+' validated draft suggestions. No reviewer verification has been set.';
+  renderRecommendations();showQueue();clearApproval();markQAStale();$('integratedStatus').textContent='Received '+recommendations.length+' validated suggestions from '+result.model+'. Populate unverified drafts or review individually.';
+ }catch(e){$('integratedStatus').textContent=e.message}finally{integratedBusy=false;refreshIntegrated()}
+};
+$('applyIntegratedAI').onclick=()=>{
+ if(integratedBusy||!integratedPackageId||recommendationPackage?.packageId!==integratedPackageId||!proposalCurrent())return;
+ if(integratedPhase==='initial'&&(serviceRows.length||Object.keys(expenseAssessments).length)){$('integratedStatus').textContent='Existing review fields detected. Apply individually to avoid overwriting work.';return}
+ if(integratedPhase==='experience'&&(riskSnapshot!==riskKey()&&Object.keys(riskInputs.experience).length||riskSnapshot!==riskKey()&&Object.keys(riskInputs.delivery).length||riskInputs.pairs.length)){$('integratedStatus').textContent='Existing risk review detected. Apply individually after checking current evidence.';return}
+ let count=0;const skipped=[];
+ const proposals=recommendations.filter(p=>!p.disposition&&p.kind!=='question').sort((a,b)=>({service:0,expense:1,experience:2,delivery:3,pair:4}[a.kind]-{service:0,expense:1,experience:2,delivery:3,pair:4}[b.kind]));
+ for(const p of proposals){
+  try{
+   if(p.kind==='experience'&&riskInputs.experience[p.target]?.status&&riskInputs.experience[p.target].status!=='unresolved')throw Error('Existing experience assessment.');
+   if(p.kind==='delivery'&&riskInputs.delivery[p.target]?.status&&riskInputs.delivery[p.target].status!=='unresolved')throw Error('Existing delivery assessment.');
+   applyProposal(p);p.disposition='applied';recommendationHistory.push({packageId:recommendationPackage.packageId,proposal:p.id,disposition:'applied',mode:'integrated bulk draft'});count++;
+  }catch(e){skipped.push(p.id+': '+e.message)}
+ }
+ renderRecommendations();showQueue();clearApproval();markQAStale();$('integratedStatus').textContent=count+' unverified drafts populated. '+(skipped.length?skipped.join('; ')+'. ':'')+'Verify each field and coverage manually; missing items remain unresolved.';refreshIntegrated();
+};
+for(const event of ['input','change','click'])document.querySelector('main').addEventListener(event,()=>queueMicrotask(refreshIntegrated));
+refreshIntegrated();
