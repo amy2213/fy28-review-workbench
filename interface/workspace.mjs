@@ -1,14 +1,20 @@
+import {readDashboardState} from './app.mjs';
 const $=id=>document.getElementById(id);
 const labels=[{"t":"Intake","d":"Application details and source narratives"},{"t":"Analysis","d":"Capture, reconcile and optionally enrich your budget"},{"t":"Review","d":"Verify the six scoped findings"},{"t":"QA & resolution","d":"Investigate issues and run structural checks"},{"t":"Approval & export","d":"Approve the current scoped review and generate files"}];
 let active=0;
-function navigate(n){if(!Number.isInteger(n)||n<0||n>=labels.length)return;active=n;document.querySelectorAll('[data-stage]').forEach(el=>el.hidden=Number(el.dataset.stage)!==n);document.querySelectorAll('[data-go]').forEach(el=>{if(Number(el.dataset.go)===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')});$('stageTitle').textContent=labels[n].t;$('stageDescription').textContent=labels[n].d;$('stageKicker').textContent='WORKSPACE 0'+(n+1)+' / 05';$('stagePosition').textContent=(n+1)+' of 5';$('previousStage').disabled=n===0;$('nextStage').disabled=n===labels.length-1;window.scrollTo(0,0);$('workspaces').focus({preventScroll:true})}
+function navigate(n){if(!Number.isInteger(n)||n<0||n>=labels.length)return;active=n;document.querySelectorAll('[data-stage]').forEach(el=>el.hidden=Number(el.dataset.stage)!==n);document.querySelectorAll('[data-go]').forEach(el=>{if(Number(el.dataset.go)===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')});$('stageTitle').textContent=labels[n].t;$('stageDescription').textContent=labels[n].d;$('stageKicker').textContent='WORKSPACE 0'+(n+1)+' / 05';$('stagePosition').textContent=(n+1)+' of 5';$('previousStage').disabled=n===0;$('nextStage').disabled=n===labels.length-1;window.scrollTo(0,0);$('stageTitle').focus({preventScroll:true})}
 document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>navigate(Number(el.dataset.go))));
 $('previousStage').onclick=()=>navigate(active-1);$('nextStage').onclick=()=>navigate(active+1);
-function summary(){const request=$('rid').value.trim();$('summaryRequest').textContent=request||'Not entered';const val=$('requested').value.trim().replace(/[$,]/g,'');$('summaryAmount').textContent=/^\d+(\.\d{1,2})?$/.test(val)?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(val)):'—';
-const read=(text,pattern)=>text.match(pattern)?.[1]||'UNABLE TO DETERMINE';const states=[read($('result').textContent,/Determination: (TRUE|FALSE|UNABLE TO DETERMINE)/),read($('expenseResult').textContent,/Threshold result: (TRUE|FALSE|UNABLE TO DETERMINE)/),read($('fitResult').textContent,/Project-fit draft: (TRUE|FALSE|UNABLE TO DETERMINE)/),...['011','012','013'].map(id=>read($('riskResult').textContent,new RegExp('RISK-'+id+' · (TRUE|FALSE|UNABLE TO DETERMINE)')))];
-let resolved=0;states.forEach((s,i)=>{const el=$('finding'+i);const valid=s==='TRUE'||s==='FALSE';if(valid)resolved++;el.textContent=valid?s:'Not resolved';el.className='finding '+(valid?s.toLowerCase():'pending')});$('summaryResolved').textContent=resolved+' / 6';$('summaryCount').textContent=resolved+' resolved';$('sessionStatus').textContent=$('finalEvidence').disabled?'Draft review':'Scoped review approved'}
-for(const id of ['result','expenseResult','fitResult','riskResult','approvalStatus'])new MutationObserver(summary).observe($(id),{childList:true,characterData:true,subtree:true});
-document.querySelector('main').addEventListener('input',summary);document.querySelector('main').addEventListener('change',summary);document.querySelector('main').addEventListener('click',()=>queueMicrotask(summary));
+function summary(){
+const {input,qa}=readDashboardState(),request=input.record.requestId.trim(),amount=input.record.requestedAmountCents;
+$('summaryRequest').textContent=request||'Not entered';$('summaryAmount').textContent=Number.isSafeInteger(amount)&&amount>0?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(amount/100):'—';
+const ids=['ELIG-005G','ELIG-005H','ELIG-005I','RISK-011','RISK-012','RISK-013'];let resolved=0;
+ids.forEach((id,i)=>{const s=qa.findings.find(f=>f.rule===id)?.result;const el=$('finding'+i);const valid=s==='TRUE'||s==='FALSE';if(valid)resolved++;el.textContent=valid?s:'Not resolved';el.className='finding '+(valid?s.toLowerCase():'pending');el.title=qa.issues.some(x=>x.severity==='BLOCK'&&(x.rule===id||x.rule==='ALL'))?'Blocking QA checks remain':'Draft determination; not approval'});
+$('summaryResolved').textContent=resolved+' / 6';$('summaryCount').textContent=resolved+' resolved';$('sessionStatus').textContent=$('finalEvidence').disabled?'Draft review':'Scoped review approved';
+}
+let summaryQueued=false;
+function scheduleSummary(){if(!summaryQueued){summaryQueued=true;queueMicrotask(()=>{summaryQueued=false;summary()})}}
+for(const name of ['input','change','click'])document.querySelector('main').addEventListener(name,scheduleSummary);
 $('proposalGenerate').addEventListener('click',()=>{if($('proposalPackage').value)$('proposalExchange').open=true});$('makePackage').addEventListener('click',()=>{if($('package').value)$('findingExchange').open=true});
 $('demo').addEventListener('click',()=>{if($('cat').value==='VMH'){$('fitBranch').value='VMH-CLINICAL';$('fitBranch').dispatchEvent(new Event('change',{bubbles:true}))}summary()});
 summary();
@@ -27,5 +33,13 @@ function updateFold(detail){const body=detail.querySelector('.expense');const st
 function foldCards(container){const cards=[...container.children].filter(el=>el.classList.contains('expense'));for(const body of cards){const title=body.querySelector('strong')?.textContent||'Review item';const detail=document.createElement('details');detail.className='review-fold';detail.open=!body.querySelector('input[type=checkbox]')?.checked;const summary=document.createElement('summary');const text=document.createElement('span');text.className='fold-title';text.textContent=title;const status=document.createElement('span');status.className='fold-state';summary.append(text,status);body.before(detail);detail.append(summary,body);updateFold(detail);body.addEventListener('input',()=>updateFold(detail));body.addEventListener('change',()=>updateFold(detail))}}
 for(const id of foldContainers){const el=$(id);new MutationObserver(()=>foldCards(el)).observe(el,{childList:true});foldCards(el)}
 
-// Direct navigation to a determination or QA section, without resetting fields.
-for(const el of document.querySelectorAll('[data-jump]'))el.addEventListener('click',()=>{navigate(Number(el.dataset.jump));const target=$(el.dataset.target);if(!target)return;const section=target.closest('section')||target;const heading=section.querySelector('h2')||section;target.classList.add('jump-highlight');target.setAttribute('tabindex','-1');target.scrollIntoView({block:'start',behavior:'auto'});target.focus({preventScroll:true});target.addEventListener('blur',()=>target.classList.remove('jump-highlight'),{once:true});});
+// Direct links focus useful headings even before assessment rows exist.
+for(const el of document.querySelectorAll('[data-jump]'))el.addEventListener('click',()=>{
+navigate(Number(el.dataset.jump));const target=$(el.dataset.target);if(!target)return;
+const section=target.closest('section')||target;
+const heading=target.id.startsWith('risk')&&target.previousElementSibling?.tagName==='H3'?target.previousElementSibling:target.id==='risk13Rows'?section.querySelector('h3:last-of-type'):section.querySelector('h2')||section;
+const focus=heading||target;focus.classList.add('jump-highlight');focus.setAttribute('tabindex','-1');focus.scrollIntoView({block:'start',behavior:'auto'});focus.focus({preventScroll:true});focus.addEventListener('blur',()=>focus.classList.remove('jump-highlight'),{once:true});
+});
+// Preserve a compact first view on phones; users can expand either panel.
+const compact=matchMedia('(max-width: 750px)');
+if(compact.matches){$('intelligenceDashboard').open=false;document.querySelector('.findings-summary').open=false;}

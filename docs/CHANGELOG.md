@@ -34,3 +34,6 @@ Added live application intelligence dashboard, interactive budget categories, th
 
 ## 0.11.3-candidate
 Added responsive contextual intelligence panel, six determination contexts, source drilldown, current AI suggestion filtering, and contextual QA. 18 model assertions passed.
+
+## 0.11.4-candidate
+Design QA fixes and automated native regression/Playwright workflow. Full visual and policy acceptance pending.

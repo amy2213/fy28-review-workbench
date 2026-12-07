@@ -1,0 +1,24 @@
+name: Design QA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  design-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Native regression suite
+        run: node --test tests/*.test.mjs
+      - name: Browser test dependencies
+        run: npm install --no-save --ignore-scripts @playwright/test@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Design acceptance checks
+        run: npx playwright test

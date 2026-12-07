@@ -47,3 +47,6 @@ Live structural QA metrics, captured budget composition, category drilldown, ver
 
 ## 0.11.3 candidate
 Contextual intelligence rail with governing authority, evidence, reviewer assessments, financial figures, validated AI suggestions and QA questions scoped to the active determination. Read-only adapter; no engine changes. Browser/design acceptance pending.
+
+## 0.11.4 candidate
+Design QA remediation, live state summary, compact mobile defaults, focus and target improvements, contrast token checks and browser QA suite. Actual CI/browser outcomes must be verified. No decision engine changes.
