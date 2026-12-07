@@ -22,3 +22,6 @@ v0.12 GitHub Actions run 47747786585: 12 native files, 14 Chromium browser tests
 No gate may be satisfied by self-attestation from the prototype, a green CI run alone, or an AI-generated conclusion. Do not use production records in this public instance. Real deployment requires a separately approved environment and permissions. Record sign-offs and supporting restricted artifacts outside the public repository.
 ## Rollback
 Record the last accepted commit and corresponding CI run. Restore only after confirming provenance and approval. A source-rule change triggers impact review and full regression. Do not expose applicant data in issue reports or CI artifacts.
+
+## v1.1 candidate
+Separate access-controlled AI gateway and two-pass draft orchestration implemented but disabled. Live provider acceptance and authorization remain open. Public fictional-only boundary unchanged.
