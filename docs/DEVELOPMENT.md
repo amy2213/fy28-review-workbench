@@ -53,3 +53,6 @@ Design QA remediation, live state summary, compact mobile defaults, focus and ta
 
 ## 0.12 candidate
 Expanded parser and four category integration/browser review fixtures; export archive validation and outbound request checks. Acceptance pending CI results. No new official policy interpretations.
+
+## 0.13 candidate
+Operational gate register, public rule traceability, synthetic reviewer guide, security threat boundary, parser ambiguity and exclusion QA remediation, synthetic security/performance tests. Operational authorization remains open.

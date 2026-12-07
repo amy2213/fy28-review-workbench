@@ -13,16 +13,20 @@ export function parse(raw){
  let group="",header=null;
  return String(raw).split(/\r?\n/).filter(s=>s.trim()).map((source,i)=>{
  const row={id:"B"+String(i+1).padStart(3,"0"),source,category:"",item:source,amount:null,included:null,verified:false};
- const delimiter=source.includes("\t")?"tab":source.includes("|")?"pipe":"csv";
+ // A quoted CSV description may contain a pipe or tab. Detect separators only outside quoted fields.
+ let quoted=false,tab=false,pipe=false;
+ for(let j=0;j<source.length;j++){const ch=source[j];if(ch==='"'){if(quoted&&source[j+1]==='"'){j++;continue}quoted=!quoted}else if(!quoted){if(ch==="\t")tab=true;else if(ch==="|")pipe=true}}
+ const delimiter=tab?"tab":pipe?"pipe":"csv";
  const fields=delimiter==="tab"?source.split("\t").map(s=>s.trim()):delimiter==="pipe"?source.split("|").map(s=>s.trim()):csvFields(source);
  if(!fields)return row;
  const nonempty=fields.filter(Boolean),labels=fields.map(norm);
  const indexes=Object.fromEntries(Object.entries(aliases).map(([k,values])=>[k,labels.map((s,j)=>values.includes(s)?j:-1).filter(j=>j!==-1)]));
  const headerLike=indexes.item.length>0&&(indexes.category.length>0||indexes.money.length>0);
- if(headerLike){group="";header=indexes.category.length<=1&&indexes.item.length===1&&indexes.money.length===1?{delimiter,length:fields.length,c:indexes.category[0]??-1,i:indexes.item[0],a:indexes.money[0]}:{blocked:true};return {...row,item:"Column header — verify exclusion",excluded:true}}
- if(nonempty.length===1&&cats.has(norm(nonempty[0]))){group=nonempty[0];return {...row,category:group,item:"Category heading — verify exclusion",excluded:true}}
+ if(headerLike){if(indexes.category.length>0)group="";header=indexes.category.length<=1&&indexes.item.length===1&&indexes.money.length===1?{delimiter,length:fields.length,c:indexes.category[0]??-1,i:indexes.item[0],a:indexes.money[0]}:{blocked:true};return {...row,item:"Column header — verify exclusion",excluded:true}}
+ if(nonempty.length===1&&cats.has(norm(nonempty[0]))){group=nonempty[0];if(header?.c>=0)header=null;return {...row,category:group,item:"Category heading — verify exclusion",excluded:true}}
  const totalLabel=nonempty.find(x=>/^(?:grand total|total budget|budget total|subtotal|sub total|total requested|total requested funding|total)$/.test(norm(x))||/^total /.test(norm(x))&&cats.has(norm(x).slice(6)));
- if(totalLabel&&nonempty.every(x=>x===totalLabel||cents(x)!==null||cats.has(norm(x)))){const amounts=nonempty.filter(x=>cents(x)!==null);return {...row,item:totalLabel,amount:amounts.length===1?cents(amounts[0]):null,excluded:true}}
+ if(totalLabel&&nonempty.every(x=>x===totalLabel||cents(x)!==null||cats.has(norm(x)))){group="";const amounts=nonempty.filter(x=>cents(x)!==null);return {...row,item:totalLabel,amount:amounts.length===1?cents(amounts[0]):null,excluded:true}}
+ if(nonempty.length===1){group="";return row}
  let category,item,amount;
  if(header){
   if(header.blocked||header.delimiter!==delimiter||header.length!==fields.length)return row;

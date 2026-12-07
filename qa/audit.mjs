@@ -1,5 +1,5 @@
 import {bucket} from '../engine/risks.mjs';
-import {classify} from '../engine/budget.mjs';
+import {classify,parse} from '../engine/budget.mjs';
 export function audit(input){
 const {record,rows,raw,original,complete,expense,fit,risks,aiDraft,aiUsed,aiCurrent}=input;
 const U="UNABLE TO DETERMINE",issues=[],add=(code,rule,message,refs=[],severity="BLOCK")=>issues.push({code,rule,message,refs,severity});
@@ -14,8 +14,9 @@ if(new Set(rows.map(r=>r.id)).size!==rows.length||rows.some(r=>!nonblank(r.id)))
 if(sources.size!==evidence.length)add("Q-EVID-ID","ALL","Duplicate evidence IDs.");
 if(!complete||!rows.length||rows.some(r=>r.verified!==true))add("Q-VERIFY","ALL","Confirm all source rows including excluded rows.");
 const seenCosts=new Map();
+const suggestedExclusions=new Set(parse(original).filter(r=>r.excluded).map(r=>r.id));
 for(const r of rows){
- if(r.excluded){if(money(r.amount)&&r.amount>0)add("Q-EXCLUDE","ALL","Positive-dollar row excluded; confirm subtotal or non-expense.",[r.id],"REVIEW");continue}
+ if(r.excluded){if(money(r.amount)&&r.amount>0)add("Q-EXCLUDE","ALL","Positive-dollar row excluded; confirm subtotal or non-expense.",[r.id],"REVIEW");else if(!suggestedExclusions.has(r.id))add("Q-EXCLUDE-UNRECOGNIZED","ALL","Manually excluded source row was not identified as a heading or subtotal; document why it is not a grant expense.",[r.id],"REVIEW");continue}
  if(!money(r.amount)||!bucket(r.category)||typeof r.included!=="boolean")add("Q-CLASS","ELIG-005G","Unresolved amount or classification.",[r.id]);
  const expected=classify(r.category,r.item);
  if(typeof expected==="boolean"&&expected!==r.included)add("Q-OVERRIDE","ELIG-005G","Manual classification differs from screening rule; verify authority.",[r.id],"REVIEW");

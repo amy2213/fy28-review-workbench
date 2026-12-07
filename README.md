@@ -12,3 +12,6 @@ Browser-local processing; deterministic calculations; optional manual AI exchang
 G1 repository baseline; G2 data model; G3 budget parser; G4 calculations; G5 rules library; G6 AI framework; G7 decision engines; G8 QA; G9 interface and exports; G10 acceptance tests. Status: G1 initialized, remaining gates require validation.
 
 Public governing reference: FY28 RFA §5.5(g–i), Table B risks 11–13, and Annex B appendices. Internal interpretations remain outside the public repository.
+
+## Operational readiness
+**Fictional data only. Not authorized for actual grant review.** See [operational readiness gate](docs/OPERATIONAL_READINESS.md), [public policy traceability](docs/POLICY_TRACEABILITY.md), [synthetic reviewer guide](docs/REVIEWER_GUIDE.md) and [security boundary](docs/SECURITY.md).

@@ -40,3 +40,6 @@ Design QA fixes and automated native regression/Playwright workflow. Full visual
 
 ## 0.12-candidate
 Conservative parser improvements; full fictional review flows and exports across GEN, HTX, VMH and VTC. CI expanded to engineering QA.
+
+## 0.13-candidate
+Grouped budget header fix; review concern for unsuggested excluded rows; public policy traceability and operational gate documents; security and performance smoke checks.
