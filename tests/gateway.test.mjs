@@ -20,3 +20,25 @@ const ok=await handle(req(),env,mock);assert.equal(ok.status,200);assert.equal((
 const invalid=await handle(req(),env,async()=>Response.json({choices:[{message:{content:'not json'}}]}));assert.equal(invalid.status,502);
 const blocked=await handle(req(),{...env,RATE_LIMITER:{idFromName:x=>x,get:()=>({fetch:async()=>Response.json({allowed:false})})}},mock);assert.equal(blocked.status,429);
 console.log('Gateway synthetic request, auth, bounds, mocked provider and rate-limit tests passed');
+
+
+const invalidPhase={...response,recommendations:[{id:'P2',kind:'delivery',target:'B001',status:'not-purchased',rationale:'Fictional',evidence:[{id:'B001',quote:'Counselor'}]}]};
+let repairCalls=0;
+const repaired=await handle(req(),env,async(url,options)=>{
+ const messages=JSON.parse(options.body).messages;
+ const packageSent=JSON.parse(messages[1].content);
+ assert.deepEqual(packageSent.allowedKinds,['service','expense','question']);
+ assert.ok(packageSent.responseExamples.every(e=>packageSent.allowedKinds.includes(e.kind)));
+ repairCalls++;
+ if(repairCalls===1)return Response.json({choices:[{message:{content:JSON.stringify(invalidPhase)}}]});
+ assert.ok(messages[2].content.includes('Invalid phase.'));
+ return Response.json({choices:[{message:{content:JSON.stringify(response)}}]});
+});
+assert.equal(repaired.status,200);assert.equal((await repaired.json()).repairAttempted,true);assert.equal(repairCalls,2);
+let badCalls=0;
+const neverValid=await handle(req(),env,async()=>{badCalls++;return Response.json({choices:[{message:{content:JSON.stringify({...response,recommendations:[{...response.recommendations[0],evidence:[{id:'B001',quote:'invented evidence'}]}]})}}]})});
+assert.equal(neverValid.status,502);assert.equal(badCalls,2);assert.ok((await neverValid.json()).error.includes('No recommendations were applied'));
+let jsonCalls=0;
+const jsonRepair=await handle(req(),env,async()=>{jsonCalls++;return Response.json({choices:[{message:{content:jsonCalls===1?'not JSON':JSON.stringify(response)}}]})});
+assert.equal(jsonRepair.status,200);assert.equal(jsonCalls,2);
+console.log('Phase-specific provider contract and bounded fail-closed repair tests passed');
