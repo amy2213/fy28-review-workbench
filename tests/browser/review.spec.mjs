@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {fixtures} from '../fixtures/reviews.mjs';
+import {RELEASE_VERSION} from '../../release/version.mjs';
 import {crc32} from '../../exports/output.mjs';
 const nav=(page,n)=>page.locator('[data-go="'+n+'"]').click();
 async function download(page,id){const event=page.waitForEvent('download');await page.locator('#'+id).click();const d=await event;return readFile(await d.path())}
@@ -30,7 +31,8 @@ for(const f of fixtures)test('complete synthetic '+f.category+' review and expor
  for(let i=0;i<6;i++)await expect(page.locator('#finding'+i)).toHaveText(f.expected[i]);
  await nav(page,4);await page.locator('#prepareApproval').click();for(const field of await page.locator('#approvalResolutions textarea').all())await field.fill('Synthetic reviewer resolution');
  await page.locator('#reviewerName').fill('Fictional Reviewer');await page.locator('#reviewAttest').check();await page.locator('#approveReview').click();await expect(page.locator('#approvalStatus')).toContainText('REVIEWER APPROVED');
- const json=JSON.parse((await download(page,'finalEvidence')).toString());expect(json.qa.findings.map(x=>x.result)).toEqual(f.expected);expect(json.approval.reviewer).toBe('Fictional Reviewer');expect(json.syntheticOnly).toBe(true);
+ await page.locator('#releaseHelp summary').click();await expect(page.locator('#releaseHelp')).toHaveAttribute('open','');await expect(page.locator('#finalEvidence')).toBeEnabled();await page.locator('#releaseHelp summary').click();await expect(page.locator('#finalEvidence')).toBeEnabled();
+ const json=JSON.parse((await download(page,'finalEvidence')).toString());expect(json.version).toBe(RELEASE_VERSION);expect(json.qa.findings.map(x=>x.result)).toEqual(f.expected);expect(json.approval.reviewer).toBe('Fictional Reviewer');expect(json.syntheticOnly).toBe(true);
  const csv=(await download(page,'finalCSV')).toString();expect(csv).toContain('E2E-'+f.category);expect(csv).toContain(f.expected.map(x=>'"'+x+'"').join(','));
  const bytes=await download(page,'finalWord');const parts=zipParts(bytes);expect(Object.keys(parts)).toHaveLength(3);expect(parts['word/document.xml']).toContain('E2E-'+f.category);
  const xmlCheck=spawnSync('python3',['-c','import sys,io,zipfile,xml.etree.ElementTree as E; z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())); assert z.testzip() is None; [E.fromstring(z.read(n)) for n in z.namelist()]'],{input:bytes});expect(xmlCheck.status,xmlCheck.stderr?.toString()).toBe(0);
