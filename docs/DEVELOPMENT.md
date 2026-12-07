@@ -44,3 +44,6 @@ Premium visual token system, session-local system/light/dark appearance, expanda
 
 ## 0.11.2 candidate
 Live structural QA metrics, captured budget composition, category drilldown, verified financial threshold visualization and determination navigation. Dashboard uses a read-only adapter and integer-cent calculations; no engine or approval changes. Counts represent QA checks, not applicant deficiencies. Browser acceptance pending.
+
+## 0.11.3 candidate
+Contextual intelligence rail with governing authority, evidence, reviewer assessments, financial figures, validated AI suggestions and QA questions scoped to the active determination. Read-only adapter; no engine changes. Browser/design acceptance pending.

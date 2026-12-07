@@ -200,3 +200,6 @@ $('export').onclick=()=>downloadOutput(JSON.stringify({...outputData(),approval:
 
 // Read-only dashboard adapter; no change to review state or approval logic.
 export function readDashboardState(){const input=getAuditInput();return {input,qa:audit(input)}}
+
+// Read-only contextual view of current evidence, validated recommendations and QA.
+export function readContextState(){const {input,qa}=readDashboardState();const current=proposalCurrent();const targets=verifiedServiceTargets();const rec=current?recommendations.filter(p=>p.kind!=='experience'||JSON.stringify(targets.find(s=>s.id===p.target))===JSON.stringify(recommendationPackage.verifiedServices.find(s=>s.id===p.target))):[];return {input,qa,branch:selectedBranch()||null,recommendationCurrent:current,recommendations:rec}}
