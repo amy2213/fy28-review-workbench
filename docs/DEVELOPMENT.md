@@ -38,3 +38,6 @@ Snapshot-bound scoped human approval, QA concern resolutions, final CSV (generic
 
 ## 0.11 candidate
 Five workspace shell, responsive CSS, summary, compact budget rows, earlier intake and collapsible AI exchanges. All original DOM IDs retained and app script unchanged. Visual browser acceptance pending.
+
+## 0.11.1 candidate
+Premium visual token system, session-local system/light/dark appearance, expandable reviewer cards, reduced-motion styling and design standards. Existing engine code unchanged. Browser acceptance pending.

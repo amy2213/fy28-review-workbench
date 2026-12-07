@@ -25,3 +25,6 @@ Added reviewer approval, stale snapshot protection, QA resolutions, draft/approv
 
 ## 0.11-candidate
 Redesigned reviewer navigation, typography, layout, intake sequence and summary. No changes to determination engines or approval rules.
+
+## 0.11.1-candidate
+Added visual depth, semantic theme tokens, native collapsible expense/service/risk review cards and restrained transitions.
