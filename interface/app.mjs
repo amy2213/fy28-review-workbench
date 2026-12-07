@@ -99,7 +99,7 @@ function riskState(){const current=riskSnapshot!==''&&riskSnapshot===riskKey();r
 function showRisk(){const r=riskState();$('riskResult').textContent=r.findings.map(f=>f.rule+' · '+f.result+'\n'+f.issues.join('\n')).join('\n\n')+'\n\n'+r.scope;return r}
 function freshAssessment(){return {status:'unresolved',rationale:'',verified:false,evidence:[]}}
 function clearRisk(){riskSnapshot='';riskInputs={experience:{},delivery:{},pairs:[]};for(const id of ['risk11Rows','risk12Rows','risk13Rows'])$(id).replaceChildren();for(const id of ['risk11Complete','risk12Complete','risk13Complete'])$(id).checked=false;showRisk()}
-function riskCard(parent,title,a,options,completeId,setup){const d=document.createElement('div');d.className='expense';const h=document.createElement('strong');h.textContent=title;d.append(h);const field=(label,e)=>{const l=document.createElement('label');l.textContent=label;l.append(e);d.append(l);return e};
+function riskCard(parent,title,a,options,completeId,setup){const d=document.createElement('div');d.className='expense';const h=document.createElement('strong');h.textContent=title;d.append(h);const field=(label,e)=>{const l=document.createElement('label');l.textContent=label;e.setAttribute('aria-label',label);l.append(e);d.append(l);return e};
 const invalidate=()=>{a.verified=false;verified.checked=false;$(completeId).checked=false;draft=null;showRisk()};
 if(setup)setup(d,field,invalidate);
 const status=field('Classification',document.createElement('select'));for(const [v,t] of options){const o=document.createElement('option');o.value=v;o.textContent=t;status.append(o)}status.value=a.status;
