@@ -19,3 +19,6 @@ Added independent arithmetic and structural checks, QA dashboard, stale AI handl
 
 ## 0.9-candidate
 Added structured recommendation exchange, individual apply/reject, unverified field prefill, clarification queue and disposition export. No network AI calls.
+
+## 0.10-candidate
+Added reviewer approval, stale snapshot protection, QA resolutions, draft/approved export separation, configurable generic CSV, native DOCX package generation and approved JSON.

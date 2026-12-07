@@ -32,3 +32,6 @@ Structural QA recomputes thresholds and checks source consistency, freshness, co
 
 ## 0.9 candidate
 Manual AI recommendation exchange supports service, expense, experience, delivery, pair and clarification suggestions. Validated exact quotes and targets, no automatic verification. Apply service suggestions first, verify them, and regenerate the package for experience. Existing verified assessments are protected. Questions are reviewer actions or AI suggestions, not automatic applicant deficiencies. Browser acceptance and final approval remain pending.
+
+## 0.10 candidate
+Snapshot-bound scoped human approval, QA concern resolutions, final CSV (generic/session-local headers), OOXML Word document, and approved evidence JSON. Draft evidence export remains separate. No official internal template or workbook is published. No overall eligibility determination. Native browser/Word rendering and destination mapping acceptance pending.
