@@ -1,0 +1,2 @@
+# QA gate
+BLOCKED: unresolved findings or structural integrity failures. REVIEW REQUIRED: no structural blockers, but potential duplicates, overrides, unresolved expense amounts, incomplete coverage or AI disagreements need review. READY FOR HUMAN REVIEW: structural checks clean, not approval. The QA engine cannot establish authenticity, substantive policy interpretation, citation applicability or overall eligibility. A future reviewer approval module must enforce the gate and record resolutions. Draft evidence export always recomputes QA.

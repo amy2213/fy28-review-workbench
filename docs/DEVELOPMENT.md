@@ -26,3 +26,6 @@ Four appendix screening modules, 14 service branches, source page references, nu
 
 ## 0.7 candidate
 Risk 11–13 reviewer-driven engines, exact evidence matching, budget category aliases, review coverage gates, manual cross-category candidate comparisons and AI context. Source: FY28 RFA Table B p.17 and §5.5(k) p.16. Conservative no-experience handling is a development choice pending authoritative interpretation, not agency policy. Three of fifteen risks only. Browser acceptance pending.
+
+## 0.8 candidate
+Structural QA recomputes thresholds and checks source consistency, freshness, coverage and contradictions. Unresolved scoped findings block readiness. Review flags require human review; actual approval controls remain pending. No independent semantic or policy verification.

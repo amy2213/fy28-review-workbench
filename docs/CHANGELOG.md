@@ -13,3 +13,6 @@ Added public category screening catalog and evidence-backed project-fit service 
 
 ## 0.7-candidate
 Added three risk assessment engines, manual reviewer evidence classification, coverage gates, cross-category comparisons, stale input checks, AI package context and JSON export. 15 new risk scenarios.
+
+## 0.8-candidate
+Added independent arithmetic and structural checks, QA dashboard, stale AI handling, disagreement flags and draft QA evidence export.
