@@ -22,3 +22,6 @@ Added structured recommendation exchange, individual apply/reject, unverified fi
 
 ## 0.10-candidate
 Added reviewer approval, stale snapshot protection, QA resolutions, draft/approved export separation, configurable generic CSV, native DOCX package generation and approved JSON.
+
+## 0.11-candidate
+Redesigned reviewer navigation, typography, layout, intake sequence and summary. No changes to determination engines or approval rules.

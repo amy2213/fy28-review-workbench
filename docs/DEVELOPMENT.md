@@ -35,3 +35,6 @@ Manual AI recommendation exchange supports service, expense, experience, deliver
 
 ## 0.10 candidate
 Snapshot-bound scoped human approval, QA concern resolutions, final CSV (generic/session-local headers), OOXML Word document, and approved evidence JSON. Draft evidence export remains separate. No official internal template or workbook is published. No overall eligibility determination. Native browser/Word rendering and destination mapping acceptance pending.
+
+## 0.11 candidate
+Five workspace shell, responsive CSS, summary, compact budget rows, earlier intake and collapsible AI exchanges. All original DOM IDs retained and app script unchanged. Visual browser acceptance pending.
