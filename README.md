@@ -1,4 +1,7 @@
 # FY28 Review Workbench
+
+**Public pilot · 2026-12-23** — [Open the fictional practice case](https://amy2213.github.io/fy28-review-workbench/?practice=vmh). Integrated AI is available over HTTPS with a demo code and explicit consent. Both passes returned partial drafts in the VMH pilot. One initial request failed before a successful retry. Review missing targets, verify every citation and complete unresolved work manually. This pilot has no operational approval or cross-category model acceptance.
+
 **1.1.0-rc.1 | Public synthetic-data demonstration**
 
 Independent experimental grant-review assistant. Not an official agency product or an approved operational system. Do not enter or publish actual applications, internal workbooks/templates, nonpublic interpretations, credentials or restricted information.
@@ -6,12 +9,12 @@ Independent experimental grant-review assistant. Not an official agency product 
 [Open demonstration](https://amy2213.github.io/fy28-review-workbench/) · [Release notes](docs/RELEASE_NOTES.md) · [Acceptance status](docs/RELEASE_ACCEPTANCE.md)
 
 ## Capabilities
-Five workspaces cover intake, budget analysis, contextual review, structural QA and scoped reviewer approval/export. Six findings: RFA §5.5(g), (h), (i), and Table B risks 11–13. Four category guides (GEN, HTX, VMH, VTC), 14 service branches, integer-cent calculations, reviewer classifications, optional manual structured AI exchange, evidence-linked review, responsive light/dark UI, and generic CSV, Word and JSON outputs. The separate AI gateway is deployed and has demonstrated live two-pass connectivity with fictional data. The integrated browser feature remains disabled pending model-quality and integration acceptance. No durable case storage or overall eligibility decision.
+Five workspaces cover intake, budget analysis, contextual review, structural QA and scoped reviewer approval/export. Six findings: RFA §5.5(g), (h), (i), and Table B risks 11–13. Four category guides (GEN, HTX, VMH, VTC), 14 service branches, integer-cent calculations, reviewer classifications, optional manual structured AI exchange, evidence-linked review, responsive light/dark UI, and generic CSV, Word and JSON outputs. The separate AI gateway is deployed and has demonstrated live two-pass connectivity with fictional data. AI suggestions are experimental and never set reviewer verification. No durable case storage or overall eligibility decision.
 
 ## Quick start
 Expand Quick start & review guide and load the fictional example. Verify each original budget row, reconcile funding, assess expenses, services and risks, run QA, resolve concerns and attest. Download results. The example is not a completed review. Closing/reloading can lose entries; downloads remain on the device.
 
-## Current build status | 2026-12-07
+## Previous build status | 2026-12-07
 See the [build status and next checkpoint](docs/BUILD_STATUS.md) for the verified commit, deployment evidence, pilot findings and remaining gates. The latest code passed 14 native test files and 16 browser tests. Live AI quality did not pass acceptance: two nonempty responses, three empty responses, two validation failures and one quota rejection across eight planned requests. Corrective code passed CI; updated Worker deployment and live retest remain unconfirmed.
 
 ## Integrated AI (disabled)

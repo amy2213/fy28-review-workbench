@@ -1,4 +1,9 @@
 # Build status | 2026-12-07
+
+**Public pilot · 2026-12-23** — [Open the fictional practice case](https://amy2213.github.io/fy28-review-workbench/?practice=vmh). Integrated AI is available over HTTPS with a demo code and explicit consent. Both passes returned partial drafts in the VMH pilot. One initial request failed before a successful retry. Review missing targets, verify every citation and complete unresolved work manually. This pilot has no operational approval or cross-category model acceptance.
+
+## Historical deployment notes and acceptance criteria
+
 **1.1.0-rc.1 | Public fictional-data demonstration. Integrated AI is not accepted or enabled.**
 ## Verified software baseline
 Code revision: `82ded2245d6c4932240312ef475ac475d25cff38`. [Release Acceptance #47824726425](https://github.com/amy2213/fy28-review-workbench/actions/runs/47824726425): 14/14 native test files, 16/16 Chromium tests, zero failures; four fictional manual-review/engine flows, mocked gateway regressions and export tests. [Pages #47824725099](https://github.com/amy2213/fy28-review-workbench/actions/runs/47824725099): successful for the same revision. 1,000-row parser/calculation smoke: 11.9 ms on CI runner; not end-to-end review time.

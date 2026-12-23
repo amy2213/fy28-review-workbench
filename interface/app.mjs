@@ -1,3 +1,4 @@
+import {draftCoverage} from '../automation/coverage.mjs';
 import {cents,classify,calculate,parse} from '../engine/budget.mjs';
 const $=id=>document.getElementById(id);
 let rows=[],original="";
@@ -130,7 +131,7 @@ $('export').onclick=()=>{const record=currentRecord(),expense=expenseState(),pro
 
 import {audit} from '../qa/audit.mjs';
 function getAuditInput(){const record=currentRecord(),expense=expenseState(),fit=fitState(),risks=riskState();const aiUsed=!!activePackage||!!$('response').value.trim();const aiCurrent=!!draft&&!!activePackage&&snapshot===JSON.stringify(record)&&JSON.stringify(activePackage.expenseScreen?.calculation)===JSON.stringify(expense)&&JSON.stringify(activePackage.categoryScreen?.projectFit)===JSON.stringify(fit)&&JSON.stringify(activePackage.riskScreen)===JSON.stringify(risks);const riskCurrent=!!riskSnapshot&&riskSnapshot===riskKey();return {record,rows,raw:$('raw').value,original,complete:$('complete').checked,expense,fit,risks,completeServices:fitSnapshot===fitKey()&&$('fitComplete').checked,completeExperience:riskCurrent&&$('risk11Complete').checked,completeDelivery:riskCurrent&&$('risk12Complete').checked,completePairs:riskCurrent&&$('risk13Complete').checked,aiUsed,aiCurrent,aiDraft:aiCurrent?draft:null}}
-function runQA(){const r=audit(getAuditInput());$('qaStatus').textContent=r.status+' · '+r.blockers+' blocking issues · '+r.review+' review items';const d=$('qaIssues');d.replaceChildren();for(const i of r.issues){const card=document.createElement('div');card.className='expense';const h=document.createElement('strong');h.textContent=i.severity+' · '+i.code+' · '+i.rule;const p=document.createElement('p');p.textContent=i.message+(i.refs.length?' ['+i.refs.join(', ')+']':'');card.append(h,p);d.append(card)}$('qaFindings').textContent=r.findings.map(f=>f.rule+' · '+(f.result||'UNRESOLVED')).join('\n')+'\n\n'+r.scope;return r}
+function runQA(){const r=audit(getAuditInput());$('qaStatus').textContent=r.status+' · '+r.blockers+' blocking issue'+(r.blockers===1?'':'s')+' · '+r.review+' review item'+(r.review===1?'':'s');const d=$('qaIssues');d.replaceChildren();for(const i of r.issues){const card=document.createElement('div');card.className='expense';const h=document.createElement('strong');h.textContent=i.severity+' · '+i.code+' · '+i.rule;const p=document.createElement('p');p.textContent=i.message+(i.refs.length?' ['+i.refs.join(', ')+']':'');card.append(h,p);d.append(card)}$('qaFindings').textContent=r.findings.map(f=>f.rule+' · '+(f.result||'UNRESOLVED')).join('\n')+'\n\n'+r.scope;return r}
 $('runQA').onclick=runQA;
 $('discardAI').onclick=()=>{activePackage=null;snapshot='';draft=null;$('package').value='';$('response').value='';$('aiStatus').textContent='AI exchange discarded; rules mode active.';runQA()};
 function markQAStale(){$('qaStatus').textContent='Inputs may have changed. Run quality checks again.';$('qaIssues').replaceChildren();$('qaFindings').textContent=''}
@@ -214,7 +215,7 @@ function refreshIntegrated(){
  $('runIntegratedAI').disabled=!GATEWAY_ENABLED||integratedBusy;
  $('applyIntegratedAI').disabled=!GATEWAY_ENABLED||integratedBusy||!integratedPackageId||recommendationPackage?.packageId!==integratedPackageId||!proposalCurrent()||!recommendations.some(p=>!p.disposition&&p.kind!=='question');
 }
-$('gatewayState').textContent=GATEWAY_ENABLED?'Access-controlled fictional AI gateway. Sending data is optional.':'Gateway not connected or enabled. Manual exchange remains available.';
+$('gatewayState').textContent=GATEWAY_ENABLED?'Experimental AI · Fictional data only. Enter your demo code for each pass. Check all suggestions against sources.':'Gateway not connected or enabled. Manual exchange remains available.';
 $('runIntegratedAI').onclick=async()=>{
  if(integratedBusy||!GATEWAY_ENABLED)return;
  const access=$('gatewayAccess').value;$('gatewayAccess').value='';
@@ -223,19 +224,24 @@ $('runIntegratedAI').onclick=async()=>{
   if(pendingIntegrated())throw Error('Resolve or discard the current suggestions before another pass.');
   const r=currentRecord(),targets=verifiedServiceTargets(),phase=$('integratedPhase').value;
   if(phase==='experience'&&(!targets.length||!$('fitComplete').checked||fitSnapshot!==fitKey()))throw Error('Verify the full proposed service inventory before the risk pass.');
+  if(!r.coverage.budgetVerified)throw Error('Verify the budget rows and confirm completeness first.');
   const pkg=proposalPackage(r,selectedBranch(),phase==='experience'?targets:[],{core:RULES,expense:SCREEN.map(([citation,title,question])=>({citation,title,question})),category:CATALOG[r.category]},crypto.randomUUID());
   const snapshot=()=>JSON.stringify({audit:getAuditInput(),packageId:recommendationPackage?.packageId||null,targets:verifiedServiceTargets(),history:recommendationHistory,phase:$('integratedPhase').value,consent:$('syntheticConsent').checked});
   const start=snapshot();integratedBusy=true;refreshIntegrated();$('integratedStatus').textContent='Requesting AI draft. No verification or approval will be set.';
   const result=await requestDraft(pkg,{access,phase,confirmed:true});
   if(start!==snapshot())throw Error('Review changed during analysis. Response discarded; run again.');
   const v=validateProposals(pkg,result.response);if(!v.ok)throw Error('AI response failed source validation.');
+  if(!v.recommendations.length)throw Error('No suggestions returned. Continue manually or try again.');
   const permitted=phase==='experience'?['experience','delivery','pair','question']:['service','expense','question'];
   if(v.recommendations.some(p=>!permitted.includes(p.kind)))throw Error('AI response contained an out-of-phase suggestion.');
   if(recommendationPackage)recommendationHistory.push({packageId:recommendationPackage.packageId,disposition:'previous exchange archived',priorRecommendations:JSON.parse(JSON.stringify(recommendations))});
   recommendationPackage=pkg;recommendationKey=proposalKey();recommendations=v.recommendations.map(p=>({...p,disposition:null}));integratedPackageId=pkg.packageId;integratedPhase=phase;
   recommendationHistory.push({packageId:pkg.packageId,disposition:'integrated draft received',phase,model:result.model});
   $('proposalPackage').value=JSON.stringify(pkg,null,2);$('proposalResponse').value=JSON.stringify(result.response,null,2);$('proposalStatus').textContent=recommendations.length+' validated draft suggestions. No reviewer verification has been set.';
-  renderRecommendations();showQueue();clearApproval();markQAStale();$('integratedStatus').textContent='Received '+recommendations.length+' validated suggestions from '+result.model+'. Populate unverified drafts or review individually.';
+  renderRecommendations();showQueue();clearApproval();markQAStale();
+  const coverage=draftCoverage(pkg,recommendations,phase);
+  const gaps=[...(coverage.missingExpenseIds||[]),...(coverage.missingExperienceIds||[]),...(coverage.missingDeliveryIds||[])];
+  $('integratedStatus').textContent=recommendations.length+' suggestions from '+result.model+'. '+(coverage.status==='TARGETS_PRESENT'?'Check all evidence and citations.':'Partial coverage. Review manually. ')+(gaps.length?' Missing targets: '+gaps.join(', ')+'. ':'')+(coverage.unassessedPairs?' Unassessed pairs: '+coverage.unassessedPairs+'. ':'')+' No findings verified by AI.';
  }catch(e){$('integratedStatus').textContent=e.message}finally{integratedBusy=false;refreshIntegrated()}
 };
 $('applyIntegratedAI').onclick=()=>{

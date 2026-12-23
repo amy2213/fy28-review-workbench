@@ -43,3 +43,20 @@ const focus=heading||target;focus.classList.add('jump-highlight');focus.setAttri
 // Preserve a compact first view on phones; users can expand either panel.
 const compact=matchMedia('(max-width: 750px)');
 if(compact.matches){$('intelligenceDashboard').open=false;document.querySelector('.findings-summary').open=false;}
+
+if (location.protocol === 'file:') document.querySelector('.practice').hidden=true;
+else if (new URLSearchParams(location.search).get('practice') === 'vmh') {
+ document.querySelector('.practice').hidden=true;
+ $('caseGuide').hidden=false;
+ $('demo').click();
+ $('rid').value='PRACTICE-VMH';
+ $('requested').value='100000';
+ $('current').value='Previously provided clinical counseling.';
+ $('proposed').value='Provide clinical counseling.';
+ $('raw').value='Salary & Fringe|Staff counselor|60000\nDCS|Contract counselor|40000';
+ $('parse').click();
+ $('fitBranch').value='VMH-CLINICAL';
+ $('fitBranch').dispatchEvent(new Event('change',{bubbles:true}));
+ summary();
+ $('demo').addEventListener('click',()=>{$('caseGuide').hidden=true});
+}

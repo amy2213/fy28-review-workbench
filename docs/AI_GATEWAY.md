@@ -1,4 +1,9 @@
 # AI gateway deployment | v1.1.0-rc.1
+
+**Public pilot · 2026-12-23** — [Open the fictional practice case](https://amy2213.github.io/fy28-review-workbench/?practice=vmh). Integrated AI is available over HTTPS with a demo code and explicit consent. Both passes returned partial drafts in the VMH pilot. One initial request failed before a successful retry. Review missing targets, verify every citation and complete unresolved work manually. This pilot has no operational approval or cross-category model acceptance.
+
+## Historical deployment notes and acceptance criteria
+
 Fictional data only. The gateway is implemented and an earlier Worker revision is deployed with owner-confirmed secret configuration and live provider connectivity. Quality acceptance is not passed. Latest corrective Worker deployment is unconfirmed. See [build status](BUILD_STATUS.md). The browser integration is disabled by default in automation/config.mjs. Keep it disabled until the following acceptance steps succeed.
 
 ## Deployment prerequisites

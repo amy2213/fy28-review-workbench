@@ -9,8 +9,19 @@ async function download(page,id){const event=page.waitForEvent('download');await
 function zipParts(bytes){const parts={};let i=0;while(bytes.readUInt32LE(i)===0x04034b50){const size=bytes.readUInt32LE(i+18),nameLength=bytes.readUInt16LE(i+26),extra=bytes.readUInt16LE(i+28),name=bytes.subarray(i+30,i+30+nameLength).toString(),start=i+30+nameLength+extra,data=bytes.subarray(start,start+size);expect(crc32(data)).toBe(bytes.readUInt32LE(i+14));parts[name]=data.toString();i=start+size}return parts}
 for(const f of fixtures)test('complete synthetic '+f.category+' review and exports',async({page})=>{
  const errors=[],outside=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))outside.push(r.url())});
+ if(f.category==='VMH'){
+  await page.goto('/?practice=vmh');
+  await expect(page.locator('#caseGuide')).toBeVisible();
+  await expect(page.locator('#fitBranch')).toHaveValue(f.branch);
+  await expect(page.locator('#requested')).toHaveValue('100000');
+  await expect(page.locator('#current')).toHaveValue(f.current);
+  await expect(page.locator('#proposed')).toHaveValue(f.proposed);
+  await page.locator('#rid').fill('E2E-VMH');
+  await nav(page,1);
+ }else{
  await page.goto('/');await page.locator('#rid').fill('E2E-'+f.category);await page.locator('#cat').selectOption(f.category);await page.locator('#fitBranch').selectOption(f.branch);await page.locator('#requested').fill('100000');await page.locator('#current').fill(f.current);await page.locator('#proposed').fill(f.proposed);
  await nav(page,1);await page.locator('#raw').fill(f.rows.map(r=>r.slice(0,3).join('|')).join('\n'));await page.locator('#parse').click();
+ }
  const lines=page.locator('#rows .line');await expect(lines).toHaveCount(f.rows.length);for(const line of await lines.all())await line.getByLabel('Verified against source').check();await page.locator('#complete').check();
  if(f.ai){
   await page.locator('#proposalGenerate').click();const pkg=JSON.parse(await page.locator('#proposalPackage').inputValue());
@@ -35,6 +46,6 @@ for(const f of fixtures)test('complete synthetic '+f.category+' review and expor
  const json=JSON.parse((await download(page,'finalEvidence')).toString());expect(json.version).toBe(RELEASE_VERSION);expect(json.qa.findings.map(x=>x.result)).toEqual(f.expected);expect(json.approval.reviewer).toBe('Fictional Reviewer');expect(json.syntheticOnly).toBe(true);
  const csv=(await download(page,'finalCSV')).toString();expect(csv).toContain('E2E-'+f.category);expect(csv).toContain(f.expected.map(x=>'"'+x+'"').join(','));
  const bytes=await download(page,'finalWord');const parts=zipParts(bytes);expect(Object.keys(parts)).toHaveLength(3);expect(parts['word/document.xml']).toContain('E2E-'+f.category);
- const xmlCheck=spawnSync('python3',['-c','import sys,io,zipfile,xml.etree.ElementTree as E; z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())); assert z.testzip() is None; [E.fromstring(z.read(n)) for n in z.namelist()]'],{input:bytes});expect(xmlCheck.status,xmlCheck.stderr?.toString()).toBe(0);
+ const xmlCheck=spawnSync(process.platform==='win32'?'python':'python3',['-c','import sys,io,zipfile,xml.etree.ElementTree as E; z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())); assert z.testzip() is None; [E.fromstring(z.read(n)) for n in z.namelist()]'],{input:bytes});expect(xmlCheck.status,xmlCheck.stderr?.toString()).toBe(0);
  await nav(page,0);await page.locator('#proposed').fill(f.proposed+' Edited.');await expect(page.locator('#finalWord')).toBeDisabled();expect(errors).toEqual([]);expect(outside).toEqual([]);
 });
